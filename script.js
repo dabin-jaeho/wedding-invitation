@@ -207,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231k`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231l`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {

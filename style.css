@@ -435,32 +435,34 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   gap: 32px; /* ② 청첩장 문구 — Figma 1449:24 */
 }
 .letter-p1 { opacity: 0; }
-/* 카드 문구 — Figma 1449:23: 나눔명조 Bold 16px, -2%, 1.6 / 셋째 줄 ExtraBold 1.8. 카드(=paper) 중앙 */
+/* 카드 문구 = 손글씨 이미지 — Figma 1449:21: 카드(296x242, = paper 중앙) 안 left 53.2 / top 65.56 / 200.3x114.19
+   (원본 1536x1024 채움을 잉크 영역으로 자른 1263x720 투명 PNG, 카드 기준 약 6x 해상도) */
 .letter-card {
   position: absolute;
   left: 50%;
   top: 50%;
+  width: 296px;
+  height: 242px;
   transform: translate(-50%, -50%);
-  width: 318px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   pointer-events: none;
 }
-.letter-card-copy {
-  margin: 0;
-  font-family: 'Nanum Myeongjo', serif;
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: -0.02em;
-  color: #2a2420;
-  text-align: center;
+.letter-card-img {
+  position: absolute;
+  left: 53.2px;
+  top: 65.56px;
+  width: 200.3px;
+  height: 114.19px;
+  max-width: none;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
-.letter-card-copy .lc-strong { font-weight: 800; display: inline-block; line-height: 1.8; }
-/* 손글씨 이미지로 교체 시 (index.html 주석 참고): 카드(296x242) 안에 여백 두고 맞춤 */
-.letter-card-img { display: block; max-width: 260px; max-height: 200px; width: auto; height: auto; }
 .letter-text p { margin: 0; }
 .lt-line {
   display: block;

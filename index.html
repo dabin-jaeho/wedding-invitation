@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <script>
     // 빌드 버전 확인: 폰/카톡 인앱에 예전 HTML이 캐시돼 있으면 최신 version.json 과 비교해 한 번만 새로 불러옴
-    window.BUILD = '20261231k';
+    window.BUILD = '20261231l';
     (function () {
       try {
         console.log('[청첩장] build ' + window.BUILD);
@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Herr+Von+Muellerhoff&family=Beau+Rivage&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=20261231k">
+  <link rel="stylesheet" href="style.css?v=20261231l">
 </head>
 <body>
 
@@ -57,17 +57,17 @@
     <span class="music-note">♪</span>
   </button>
   <h1 class="cover-title">
-    <img src="images/svg/our-wedding-day.svg?v=20261231k" alt="Our Wedding Day" class="cover-title-img">
+    <img src="images/svg/our-wedding-day.svg?v=20261231l" alt="Our Wedding Day" class="cover-title-img">
   </h1>
   <div class="cover-envelope">
     <div class="cover-env-back">
-      <img src="images/cover-envelope.png?v=20261231k" alt="">
+      <img src="images/cover-envelope.png?v=20261231l" alt="">
     </div>
     <div class="cover-env-photo">
-      <img src="images/cover-couple.jpg?v=20261231k" alt="">
+      <img src="images/cover-couple.jpg?v=20261231l" alt="">
     </div>
     <div class="cover-env-front">
-      <img src="images/cover-envelope.png?v=20261231k" alt="">
+      <img src="images/cover-envelope.png?v=20261231l" alt="">
     </div>
   </div>
   <div class="cover-info">
@@ -77,7 +77,7 @@
       <span class="cover-name-kr">이다빈</span>
     </div>
     <div class="cover-date-info">
-      <img src="images/svg/cover-date-2.svg?v=20261231k" alt="2027.04.11 (SUN) 11AM" class="cover-date-img">
+      <img src="images/svg/cover-date-2.svg?v=20261231l" alt="2027.04.11 (SUN) 11AM" class="cover-date-img">
       <p class="cover-venue">웨딩시티 아모르홀 8F</p>
     </div>
   </div>
@@ -97,14 +97,14 @@
     <div class="intro-item intro-photo-1">
       <div class="intro-reveal reveal">
         <div class="intro-photo" style="transform:rotate(-11.25deg);">
-          <img src="images/intro-photo-bouquet.jpg?v=20261231k" alt="" class="intro-photo-img-cover">
+          <img src="images/intro-photo-bouquet.jpg?v=20261231l" alt="" class="intro-photo-img-cover">
         </div>
       </div>
     </div>
     <div class="intro-item intro-photo-2">
       <div class="intro-reveal reveal reveal-d1">
         <div class="intro-photo" style="transform:rotate(19.72deg);">
-          <img src="images/intro-photo-1.jpg?v=20261231k" alt="" class="intro-photo-img-1">
+          <img src="images/intro-photo-1.jpg?v=20261231l" alt="" class="intro-photo-img-1">
         </div>
       </div>
     </div>
@@ -114,18 +114,17 @@
   <div class="letter-paper" id="letter">
     <div class="sec-bg">
       <!-- 흰 바탕 + 텍스처 60% darken 을 미리 합성한 이미지 (확대 애니메이션 중 blend 재계산 없음) -->
-      <img src="images/paper-white.jpg?v=20261231k" alt="" class="sec-bg-texture" decoding="async">
+      <img src="images/paper-white.jpg?v=20261231l" alt="" class="sec-bg-texture" decoding="async">
     </div>
-    <!-- 카드 문구 (Figma 1449:21/1449:23): 카드 상태에서만 보이고, 카드가 커지면 페이지 첫 문단으로 바뀜(initLetterGrow).
-         손글씨 이미지로 교체할 때: 아래 <p class="letter-card-copy"> 를
-         <img src="images/letter-handwriting.png?v=..." alt="우연처럼 만나 필연이 된 저희 두 사람, 이제 '우리'라는 이름으로 새로운 계절을 맞이합니다." class="letter-card-img">
-         로 바꾸면 됨 (.letter-card-img 스타일은 style.css 에 준비됨, 투명 PNG/SVG 권장) -->
-    <div class="letter-card" aria-hidden="true">
-      <p class="letter-card-copy">" 우연처럼 만나<br>필연이 된 저희 두 사람,<br><span class="lc-strong">이제 '우리'라는 이름으로</span><br>새로운 계절을 맞이합니다. “</p>
+    <!-- 카드 문구 = 오너 손글씨 (Figma 1449:21 이미지 채움, 카드 296x242 안 위치 그대로). 카드가 커지면 페이지 첫 문단으로 바뀜(initLetterGrow).
+         원문 텍스트는 화면에는 숨기고 스크린리더용으로 남김 -->
+    <div class="letter-card">
+      <img src="images/letter-handwriting.png?v=20261231l" alt="" class="letter-card-img" decoding="async">
+      <p class="visually-hidden">우연처럼 만나 필연이 된 저희 두 사람, 이제 '우리'라는 이름으로 새로운 계절을 맞이합니다.</p>
     </div>
     <div class="letter-text">
       <!-- 첫 문단: 카드가 커지며 나타남 / 둘째 문단: 꽉 찬 뒤 스크롤하면 줄 단위로 등장 (initLetterGrow) — Figma 1449:24 -->
-      <p class="letter-p1">우연처럼 만나<br>필연이 된 저희 두 사람,<br>이제 '우리'라는 이름으로<br>새로운 계절을 맞이합니다.</p>
+      <p class="letter-p1" aria-hidden="true">우연처럼 만나 필연이 된 저희 두 사람,<br>이제 '우리'라는 이름으로 새로운 계절을 맞이합니다.</p>
       <p class="letter-p2"><span class="lt-line">저희의 첫 시작을</span><span class="lt-line">소중한 분들과 함께하고 싶습니다.</span><span class="lt-line">귀한 걸음으로 함께해 주시면 감사하겠습니다.</span></p>
     </div>
   </div>
@@ -145,16 +144,16 @@
   <div class="parents-phase-1">
     <div class="parents-top">
       <div class="bird-wrap bird-2">
-        <img src="images/bird-icon-2.png?v=20261231k" alt="" class="bird-sprite-2">
+        <img src="images/bird-icon-2.png?v=20261231l" alt="" class="bird-sprite-2">
       </div>
-      <img src="images/svg/were-getting-married.svg?v=20261231k" alt="" class="were-getting-married-img">
+      <img src="images/svg/were-getting-married.svg?v=20261231l" alt="" class="were-getting-married-img">
     </div>
     <div class="parents-photos">
       <div class="photo-col" id="groom-col">
         <div class="photo-box">
           <div class="photo-box-dark"></div>
           <div class="photo-overflow">
-            <img src="images/groom-child.png?v=20261231k" alt="" class="groom-photo">
+            <img src="images/groom-child.png?v=20261231l" alt="" class="groom-photo">
           </div>
         </div>
         <div class="photo-info">
@@ -166,7 +165,7 @@
         <div class="photo-box">
           <div class="photo-box-dark"></div>
           <div class="photo-overflow">
-            <img src="images/bride-child.png?v=20261231k" alt="" class="bride-photo">
+            <img src="images/bride-child.png?v=20261231l" alt="" class="bride-photo">
           </div>
         </div>
         <div class="photo-info">
@@ -186,26 +185,26 @@
     <div class="parents-adult-cols">
       <div class="adult-col">
         <div class="adult-photo-box">
-          <img src="images/groom-adult.jpg?v=20261231k" alt="">
+          <img src="images/groom-adult.jpg?v=20261231l" alt="">
         </div>
         <div class="adult-info">
-          <img src="images/svg/groom.svg?v=20261231k" alt="groom" class="adult-label-img groom-label">
+          <img src="images/svg/groom.svg?v=20261231l" alt="groom" class="adult-label-img groom-label">
           <p class="adult-name">허재호</p>
         </div>
       </div>
       <div class="adult-col">
         <div class="adult-photo-box">
-          <img src="images/bride-adult.jpg?v=20261231k" alt="">
+          <img src="images/bride-adult.jpg?v=20261231l" alt="">
         </div>
         <div class="adult-info">
-          <img src="images/svg/bride.svg?v=20261231k" alt="bride" class="adult-label-img bride-label">
+          <img src="images/svg/bride.svg?v=20261231l" alt="bride" class="adult-label-img bride-label">
           <p class="adult-name">이다빈</p>
         </div>
       </div>
       <div class="ring-wrap" id="ring-wrap">
-        <img src="images/ring.png?v=20261231k" alt="" class="ring-img">
+        <img src="images/ring.png?v=20261231l" alt="" class="ring-img">
       </div>
-      <img src="images/svg/heart-parents.svg?v=20261231k" alt="" class="adult-heart">
+      <img src="images/svg/heart-parents.svg?v=20261231l" alt="" class="adult-heart">
     </div>
   </div>
 
@@ -217,20 +216,20 @@
   <div class="cal-header reveal">
     <div class="cal-title-group">
       <div class="bird-wrap bird-1">
-        <img src="images/bird-icon.png?v=20261231k" alt="" class="bird-sprite">
+        <img src="images/bird-icon.png?v=20261231l" alt="" class="bird-sprite">
       </div>
-      <img src="images/svg/save-the-date.svg?v=20261231k" alt="" class="save-the-date-img">
+      <img src="images/svg/save-the-date.svg?v=20261231l" alt="" class="save-the-date-img">
     </div>
     <div class="cal-info-rows">
       <div class="info-row">
         <div class="icon-clip">
-          <img src="images/svg/icon-calendar-light.svg?v=20261231k" alt="" class="icon-24">
+          <img src="images/svg/icon-calendar-light.svg?v=20261231l" alt="" class="icon-24">
         </div>
         <span class="info-text-light pretendard">2027. 04. 11 (일) 오전 11시</span>
       </div>
       <div class="info-row">
         <div class="icon-clip">
-          <img src="images/svg/icon-location-light.svg?v=20261231k" alt="" class="icon-24">
+          <img src="images/svg/icon-location-light.svg?v=20261231l" alt="" class="icon-24">
         </div>
         <span class="info-text-light pretendard">웨딩시티 아모르홀 8층</span>
       </div>
@@ -263,7 +262,7 @@
         </div>
         <div class="cal-week">
           <span class="cal-date cal-11">
-            <img src="images/svg/heart-small.svg?v=20261231k" alt="" class="cal-heart">
+            <img src="images/svg/heart-small.svg?v=20261231l" alt="" class="cal-heart">
             <span class="cal-11-num">11</span>
           </span>
           <span class="cal-date">12</span>
@@ -299,9 +298,9 @@
       <span class="dday-num" id="dday-num">D-</span>
     </div>
   </div>
-  <a href="wedding.ics?v=20261231k" class="cal-add-btn" id="cal-add-btn" type="text/calendar">
+  <a href="wedding.ics?v=20261231l" class="cal-add-btn" id="cal-add-btn" type="text/calendar">
       <div class="icon-clip">
-        <img src="images/svg/icon-calendar-btn.svg?v=20261231k" alt="" class="icon-24">
+        <img src="images/svg/icon-calendar-btn.svg?v=20261231l" alt="" class="icon-24">
       </div>
       <span>캘린더에 추가하기</span>
     </a>
@@ -310,7 +309,7 @@
 <!-- ⑥ Location -->
 <section id="location">
   <div class="location-top reveal">
-    <img src="images/svg/location.svg?v=20261231k" alt="" class="location-title-img">
+    <img src="images/svg/location.svg?v=20261231l" alt="" class="location-title-img">
     <div class="location-detail">
       <div class="venue-info">
         <p class="venue-name"><span class="venue-bold">웨딩시티</span>&nbsp;&nbsp;<span class="venue-sep">|</span>&nbsp;&nbsp;<span class="venue-bold">아모르홀 8F</span></p>
@@ -318,7 +317,7 @@
           <span class="venue-addr">서울특별시 구로구 새말로 97 신도림테크노마트</span>
           <button class="copy-addr-btn" onclick="copyAddress()">
             <div class="icon-clip icon-copy-rotate">
-              <img src="images/svg/icon-copy.svg?v=20261231k" alt="" class="icon-24">
+              <img src="images/svg/icon-copy.svg?v=20261231l" alt="" class="icon-24">
             </div>
           </button>
         </div>
@@ -332,15 +331,15 @@
       </div>
       <div class="map-btns">
         <a href="https://naver.me/5pNERn5Z" target="_blank" class="map-btn">
-          <img src="images/svg/naver.svg?v=20261231k" alt="" class="map-btn-icon">
+          <img src="images/svg/naver.svg?v=20261231l" alt="" class="map-btn-icon">
           <span>네이버 지도</span>
         </a>
         <a href="https://map.kakao.com/link/to/웨딩시티%20신도림,37.50705,126.89022" target="_blank" class="map-btn">
-          <img src="images/svg/kakao-map.svg?v=20261231k" alt="" class="map-btn-icon">
+          <img src="images/svg/kakao-map.svg?v=20261231l" alt="" class="map-btn-icon">
           <span>카카오맵</span>
         </a>
         <a href="tmap://route?goalname=웨딩시티아모르홀&goalx=126.89022&goaly=37.50705" class="map-btn">
-          <img src="images/svg/kakao-map.svg?v=20261231k" alt="" class="map-btn-icon">
+          <img src="images/svg/kakao-map.svg?v=20261231l" alt="" class="map-btn-icon">
           <span>티맵</span>
         </a>
       </div>
@@ -372,7 +371,7 @@
 
 <!-- ⑧ Photo Book -->
 <section id="gallery">
-  <img src="images/svg/photo-book.svg?v=20261231k" alt="" class="gallery-title-img reveal">
+  <img src="images/svg/photo-book.svg?v=20261231l" alt="" class="gallery-title-img reveal">
   <div class="gallery-layout reveal reveal-d1">
     <div class="gallery-main" id="gallery-main" aria-roledescription="carousel" aria-label="웨딩 사진">
       <!-- 큰 사진은 script.js 가 갤러리 근처에 왔을 때만 불러옵니다 -->
@@ -383,28 +382,28 @@
     </div>
     <div class="gallery-thumbs" id="gallery-thumbs">
       <button type="button" class="gallery-thumb active" data-idx="0" aria-label="사진 1" aria-current="true">
-        <img src="images/gallery/thumbs/g6.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g6.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
       <button type="button" class="gallery-thumb" data-idx="1" aria-label="사진 2">
-        <img src="images/gallery/thumbs/g3.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g3.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
       <button type="button" class="gallery-thumb" data-idx="2" aria-label="사진 3">
-        <img src="images/gallery/thumbs/g2.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g2.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
       <button type="button" class="gallery-thumb" data-idx="3" aria-label="사진 4">
-        <img src="images/gallery/thumbs/g4.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g4.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
       <button type="button" class="gallery-thumb" data-idx="4" aria-label="사진 5">
-        <img src="images/gallery/thumbs/g1.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g1.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
       <button type="button" class="gallery-thumb" data-idx="5" aria-label="사진 6">
-        <img src="images/gallery/thumbs/g5.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g5.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
       <button type="button" class="gallery-thumb" data-idx="6" aria-label="사진 7">
-        <img src="images/gallery/thumbs/g7.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g7.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
       <button type="button" class="gallery-thumb" data-idx="7" aria-label="사진 8">
-        <img src="images/gallery/thumbs/g8.jpg?v=20261231k" alt="" loading="lazy" decoding="async" width="96" height="116">
+        <img src="images/gallery/thumbs/g8.jpg?v=20261231l" alt="" loading="lazy" decoding="async" width="96" height="116">
       </button>
     </div>
   </div>
@@ -416,16 +415,16 @@
     <div class="last-main">
     <div class="last-title-group">
       <div class="bird-wrap bird-last reveal-seq">
-        <img src="images/bird-icon.png?v=20261231k" alt="" class="bird-sprite">
+        <img src="images/bird-icon.png?v=20261231l" alt="" class="bird-sprite">
       </div>
-      <img src="images/svg/celebrate.svg?v=20261231k" alt="" class="celebrate-title-img reveal-seq">
+      <img src="images/svg/celebrate.svg?v=20261231l" alt="" class="celebrate-title-img reveal-seq">
     </div>
     <div class="celebrate-photo-wrap reveal-seq">
-      <img src="images/celebrate-photo.jpg?v=20261231k" alt="" class="celebrate-photo">
+      <img src="images/celebrate-photo.jpg?v=20261231l" alt="" class="celebrate-photo">
     </div>
     <div class="heart-counter">
       <div class="heart-wrap reveal-seq" id="heart-wrap" onclick="handleHeartClick()">
-        <img src="images/svg/heart-large.svg?v=20261231k" alt="" class="heart-large">
+        <img src="images/svg/heart-large.svg?v=20261231l" alt="" class="heart-large">
         <span class="heart-num" id="heart-num">0</span>
       </div>
       <p class="heart-label reveal-seq">하트를 눌러 축하해 주세요!</p>
@@ -434,21 +433,21 @@
     <div class="celebrate-btns reveal-seq">
       <div class="cel-btn-col" onclick="kakaoShare()">
         <div class="cel-btn-circle">
-          <img src="images/svg/kakao-icon.svg?v=20261231k" alt="" class="cel-btn-icon">
+          <img src="images/svg/kakao-icon.svg?v=20261231l" alt="" class="cel-btn-icon">
         </div>
-        <img src="images/svg/kakao-text.svg?v=20261231k" alt="" class="cel-btn-label">
+        <img src="images/svg/kakao-text.svg?v=20261231l" alt="" class="cel-btn-label">
       </div>
       <div class="cel-btn-col" onclick="copyLink()">
         <div class="cel-btn-circle">
           <div class="link-icon-wrap">
-            <img src="images/svg/icon-link.svg?v=20261231k" alt="" class="cel-btn-icon">
+            <img src="images/svg/icon-link.svg?v=20261231l" alt="" class="cel-btn-icon">
           </div>
         </div>
-        <img src="images/svg/link-text.svg?v=20261231k" alt="" class="cel-btn-label">
+        <img src="images/svg/link-text.svg?v=20261231l" alt="" class="cel-btn-label">
       </div>
     </div>
   </div>
-  <p class="copyright reveal-seq" data-reveal-with=".celebrate-btns" title="build 20261231k">© 2026 dabin. All rights reserved.</p>
+  <p class="copyright reveal-seq" data-reveal-with=".celebrate-btns" title="build 20261231l">© 2026 dabin. All rights reserved.</p>
 </section>
 
 <div id="toast" class="toast">링크가 복사되었습니다 ✓</div>
@@ -459,6 +458,6 @@
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"
   integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka"
   crossorigin="anonymous"></script>
-<script src="script.js?v=20261231k"></script>
+<script src="script.js?v=20261231l"></script>
 </body>
 </html>
