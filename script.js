@@ -207,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231g`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231h`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -366,54 +366,52 @@ function initLetterRise() {
 // open animation once while the page is held still; afterwards scrolling is
 // normal. Returning to the very top closes it again so it can replay.
 function initCoverOpen() {
-  // 표지 시작 인트로: 페이지가 열리면 이미지 디코드 → 0.4s 쉼 → 봉투·사진이 자동으로 펼쳐짐(1.4–1.5s).
-  // 스크롤을 막지 않음. 재생 전/중에 스크롤하면 즉시 최종 상태로. 위로 돌아와도 닫히지 않음.
+  // 표지 시작 인트로 (로드 후 약 2.3s 안에 끝남):
+  // 첫 이미지 decode(최대 0.6s) → 0.15s → 봉투·사진 펼침 0.95–1s → 70% 지점에 이름·날짜 0.4s 페이드
+  // → 0.2s 뒤 'Our Wedding Day' 필기 약 1.2s. 스크롤을 막지 않음. 재생 중 스크롤하면 표지는 즉시 최종 상태,
+  // 위로 돌아와도 닫히거나 다시 재생되지 않음. 줄임 모션이면 처음부터 완성 상태.
   const cover = document.getElementById('cover');
   if (!cover) return;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PAUSE = 300, PLAY = 1550;
-  let done = false, startTimer = 0, endTimer = 0, titleStarted = false;
+  const PAUSE = 150, PLAY = 950, INFO_AT = 0.7, TITLE_AFTER_INFO = 200, DECODE_MAX = 600;
+  let done = false, started = false, titleStarted = false;
+  const timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
-  // 'Our Wedding Day' 필기: 펼침과 이름 등장이 끝난 뒤 한 번만 재생 (위로 돌아와도 재생 안 함)
+  function showInfo() { cover.classList.add('info-in'); }
   function writeTitle(instant) {
     if (titleStarted) return;
     titleStarted = true;
     cover.classList.add(instant ? 'title-done' : 'title-write');
   }
-  function writeTitleAfterInfo() {
-    const info = cover.querySelector('.cover-info');
-    const anims = (info && info.getAnimations ? info.getAnimations() : []).map((a) => a.finished.catch(() => {}));
-    Promise.all(anims).then(() => setTimeout(() => writeTitle(false), 150));
-  }
-
-  function finishNow() {
+  function finishNow() { // 재생 전/중 스크롤
     if (done) return;
     done = true;
-    clearTimeout(startTimer); clearTimeout(endTimer);
+    timers.forEach(clearTimeout);
     cover.classList.add('cover-instant', 'cover-open');
     requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.remove('cover-instant')));
     window.removeEventListener('scroll', onScroll);
-    writeTitle(false); // 재생 전/중 스크롤: 표지는 즉시 완성, 글자는 바로 써지기 시작
+    showInfo();
+    writeTitle(false); // 글자는 바로 써지기 시작해 끝까지 재생
   }
   function onScroll() { if (window.scrollY > 2) finishNow(); }
 
   if (reduced || window.scrollY > 2) { writeTitle(true); finishNow(); return; }
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  const imgs = [...cover.querySelectorAll('.cover-envelope img')];
-  const decoded = imgs.map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}));
-  // 봉투 페이드인(CSS fadeIn)이 끝난 뒤에 펼침 시작
-  const fadeIn = (cover.querySelector('.cover-envelope').getAnimations?.() || []).map((a) => a.finished.catch(() => {}));
-  const ready = Promise.all([...decoded, ...fadeIn]);
-  const timeout = new Promise((r) => setTimeout(r, 3000)); // 느린 네트워크에서도 너무 오래 기다리지 않음
-  Promise.race([ready, timeout]).then(() => {
-    if (done) return;
-    startTimer = setTimeout(() => {
-      if (done) return;
+  function start() {
+    if (started || done) return;
+    started = true;
+    later(() => {
       cover.classList.add('cover-open');
-      endTimer = setTimeout(() => { done = true; window.removeEventListener('scroll', onScroll); writeTitleAfterInfo(); }, PLAY + 50);
+      later(showInfo, PLAY * INFO_AT);
+      later(() => writeTitle(false), PLAY * INFO_AT + TITLE_AFTER_INFO);
+      later(() => { done = true; window.removeEventListener('scroll', onScroll); }, PLAY + 100);
     }, PAUSE);
-  });
+  }
+  const first = cover.querySelector('.cover-env-photo img') || cover.querySelector('.cover-envelope img');
+  if (first && first.decode) first.decode().then(start, start); else start();
+  setTimeout(start, DECODE_MAX); // decode 가 오래 걸리면 기다리지 않고 시작
 }
 
 // ===========================
@@ -432,7 +430,8 @@ function initLetterGrow() {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const CARD_W = 296, CARD_H = 242, CARD_ROT = -12.18;
-  const CARD_CX = 195.2, CARD_CY = 657.7, FRAME_W = 390, FRAME_H = 910; // Figma 1449:18
+  const CARD_CX = 195.2, CARD_CY = 722.5, FRAME_W = 390, FRAME_H = 910; // Figma 1449:18
+  const CARD_HALF_BOX = (CARD_W * Math.sin(Math.abs(CARD_ROT) * Math.PI / 180) + CARD_H * Math.cos(CARD_ROT * Math.PI / 180)) / 2;
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const smooth = (t) => t * t * (3 - 2 * t);
   const range01 = (p, a, b) => clamp01((p - a) / (b - a));
@@ -448,7 +447,8 @@ function initLetterGrow() {
     const g = smooth(range01(p, 0, 0.75));        // card geometry
     const inv = 1 - g;
     const dx = (CARD_CX - FRAME_W / 2) * inv;     // card center relative to stage center
-    const dy = (CARD_CY - FRAME_H / 2) * inv;
+    // 카드 중심(피그마 910 프레임 기준). 짧은 화면에서는 카드 아래가 잘리지 않게 하단 12px 여백으로 제한
+    const dy = Math.min(CARD_CY - FRAME_H / 2, H / 2 - CARD_HALF_BOX - 12) * inv;
     const insetY = Math.max(0, (H - CARD_H) / 2) * inv;
     const insetX = Math.max(0, (W - CARD_W) / 2) * inv;
     const rot = CARD_ROT * inv;
@@ -672,7 +672,7 @@ function spawnFloatHeart(x, y) {
 // ===========================
 // 일반 구간 reveal: 화면 아래 15% 전부터 시작, 이미 화면 안쪽까지 들어온 뒤 트리거되면(빠른 플링·처음부터 보임) 즉시 표시.
 // 한 번 보이면 유지(다시 숨기지 않음).
-const REVEAL_MARGIN = '0px 0px 15% 0px';
+const REVEAL_MARGIN = '0px 0px 5% 0px'; // 화면 하단 +5% 에서 시작
 // 스크롤 속도(px/s) — 빠르게 넘기는 중이면 페이드를 기다리지 않고 바로 보이게
 let scrollVel = 0;
 (() => {
@@ -725,7 +725,7 @@ function initSeqReveal() {
     return;
   }
   const withLeader = (leader) => followers.filter(f => leader.matches(f.dataset.revealWith));
-  const STEP = 0.07, MAX = 0.28; // 항목당 0.07s, 총 지연 0.28s 이내
+  const STEP = 0.12, MAX = Infinity; // 항목당 0.12s (269191d 이전 값)
   const obs = new IntersectionObserver((entries) => {
     let i = 0;
     entries.filter(e => e.isIntersecting)
@@ -741,7 +741,7 @@ function initSeqReveal() {
           t.classList.add('visible');
           trackReveal(t);
           // 등장 후 지연값 제거 (하트 클릭 등 이후 transition 에 영향 없게)
-          setTimeout(() => { t.style.removeProperty('--reveal-delay'); t.classList.remove('reveal-now'); }, 600 + delay * 1000);
+          setTimeout(() => { t.style.removeProperty('--reveal-delay'); t.classList.remove('reveal-now'); }, 650 + delay * 1000);
         });
       });
   }, { threshold: 0, rootMargin: REVEAL_MARGIN });
