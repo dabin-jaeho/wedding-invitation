@@ -1331,6 +1331,30 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .reveal-d1 { transition-delay: 0.15s; }
 .reveal-d2 { transition-delay: 0.3s; }
 
+/* 마지막 섹션: 요소마다 따로 등장 (transform 대신 translate 를 써서
+   하트 눌림 scale 등 기존 transform 과 겹치지 않음) */
+.reveal-seq {
+  opacity: 0;
+  translate: 0 20px;
+  transition: opacity 0.6s ease-out, translate 0.6s ease-out;
+  transition-delay: var(--reveal-delay, 0s);
+}
+.reveal-seq.visible {
+  opacity: 1;
+  translate: 0 0;
+}
+/* 하트: 눌림 scale·클릭 후 흐려짐 유지 */
+.heart-wrap.reveal-seq {
+  transition: transform 0.15s, opacity 0.6s ease-out, translate 0.6s ease-out;
+  transition-delay: 0s, var(--reveal-delay, 0s), var(--reveal-delay, 0s);
+}
+.heart-wrap.reveal-seq.visible.clicked { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-seq { opacity: 1; translate: none; transition: none; }
+  .heart-wrap.reveal-seq { transition: transform 0.15s, opacity 0.3s; }
+  .heart-wrap.reveal-seq.clicked { opacity: 0.6; }
+}
+
 /* ===========================
    캘린더에 추가하기 button
    =========================== */

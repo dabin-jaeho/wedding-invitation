@@ -621,6 +621,29 @@ function initScrollReveal() {
   els.forEach(el => obs.observe(el));
 }
 
+// 마지막 섹션: 요소별 IntersectionObserver, 한 번에 여러 개 보이면 문서 순서대로 120ms 간격
+function initSeqReveal() {
+  const els = [...document.querySelectorAll('.reveal-seq')];
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.filter(e => e.isIntersecting)
+      .map(e => e.target)
+      .sort((a, b) => els.indexOf(a) - els.indexOf(b))
+      .forEach((el, i) => {
+        el.style.setProperty('--reveal-delay', (i * 0.12) + 's');
+        el.classList.add('visible');
+        obs.unobserve(el);
+        // 등장 후 지연값 제거 (하트 클릭 등 이후 transition 에 영향 없게)
+        setTimeout(() => el.style.removeProperty('--reveal-delay'), 600 + i * 120 + 50);
+      });
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  els.forEach(el => obs.observe(el));
+}
+
 // ===========================
 // Init
 // ===========================
@@ -634,4 +657,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initParentsScroll();
   initDDay();
   initScrollReveal();
+  initSeqReveal();
 });
