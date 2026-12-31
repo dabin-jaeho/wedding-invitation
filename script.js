@@ -197,6 +197,30 @@ function initLetterRise() {
 }
 
 // ===========================
+// Cover scroll motion (Figma 1449:4 → 1449:342)
+// ===========================
+// While the cover is pinned, scroll progress tilts the envelope (+6.17°, 12px down)
+// and slides the photo up out of it (-4.87°, 32px up).
+function initCoverScroll() {
+  const wrap = document.getElementById('cover-wrap');
+  const cover = document.getElementById('cover');
+  if (!wrap || !cover) return;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const range = wrap.offsetHeight - cover.offsetHeight;
+    const t = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+    const eased = t * t * (3 - 2 * t); // smoothstep
+    cover.style.setProperty('--cp', eased.toFixed(4));
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
+// ===========================
 // Background Music
 // ===========================
 let musicPlaying = false;
@@ -349,6 +373,7 @@ function initScrollReveal() {
 // ===========================
 document.addEventListener('DOMContentLoaded', () => {
   initHeart();
+  initCoverScroll();
   // initLetterRise(); // 새 표지(Figma)는 전체 화면으로 보여야 하므로 비활성화
   initParentsScroll();
   initDDay();
