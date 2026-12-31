@@ -1370,34 +1370,42 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
    =========================== */
 .reveal {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.75s ease, transform 0.75s ease;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
 }
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
 }
-.reveal-d1 { transition-delay: 0.15s; }
-.reveal-d2 { transition-delay: 0.3s; }
+.reveal-d1 { transition-delay: 0.07s; }
+.reveal-d2 { transition-delay: 0.14s; }
+/* 핀 구간(표지 후반 사진)은 기존 단계 모션 유지 */
+#intro .reveal { transform: translateY(32px); transition: opacity 0.75s ease, transform 0.75s ease; }
+#intro .reveal.visible { transform: translateY(0); }
+#intro .reveal-d1 { transition-delay: 0.15s; }
 
 /* 마지막 섹션: 요소마다 따로 등장 (transform 대신 translate 를 써서
    하트 눌림 scale 등 기존 transform 과 겹치지 않음) */
 .reveal-seq {
   opacity: 0;
-  translate: 0 20px;
-  transition: opacity 0.6s ease-out, translate 0.6s ease-out;
+  translate: 0 12px;
+  transition: opacity 0.5s ease-out, translate 0.5s ease-out;
   transition-delay: var(--reveal-delay, 0s);
 }
 .reveal-seq.visible {
   opacity: 1;
   translate: 0 0;
 }
+/* 빠르게 지나가며 이미 화면 안쪽에서 트리거된 요소: 지연 없이 바로 */
+.reveal.reveal-now,
+.reveal-seq.reveal-now { transition-duration: 0.15s; transition-delay: 0s; }
 /* 하트: 눌림 scale·클릭 후 흐려짐 유지 */
 .heart-wrap.reveal-seq {
-  transition: transform 0.15s, opacity 0.6s ease-out, translate 0.6s ease-out;
+  transition: transform 0.15s, opacity 0.5s ease-out, translate 0.5s ease-out;
   transition-delay: 0s, var(--reveal-delay, 0s), var(--reveal-delay, 0s);
 }
 .heart-wrap.reveal-seq.visible.clicked { opacity: 0.6; }
+.heart-wrap.reveal-seq.reveal-now { transition: transform 0.15s, opacity 0.15s, translate 0.15s; }
 @media (prefers-reduced-motion: reduce) {
   .reveal-seq { opacity: 1; translate: none; transition: none; }
   .heart-wrap.reveal-seq { transition: transform 0.15s, opacity 0.3s; }

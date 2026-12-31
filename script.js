@@ -200,7 +200,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231c`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231d`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -691,6 +691,32 @@ function spawnFloatHeart(x, y) {
 // ===========================
 // Scroll Reveal
 // ===========================
+// 일반 구간 reveal: 화면 아래 15% 전부터 시작, 이미 화면 안쪽까지 들어온 뒤 트리거되면(빠른 플링·처음부터 보임) 즉시 표시.
+// 한 번 보이면 유지(다시 숨기지 않음).
+const REVEAL_MARGIN = '0px 0px 15% 0px';
+// 스크롤 속도(px/s) — 빠르게 넘기는 중이면 페이드를 기다리지 않고 바로 보이게
+let scrollVel = 0;
+(() => {
+  let lastY = window.scrollY, lastT = performance.now();
+  window.addEventListener('scroll', () => {
+    const t = performance.now(), y = window.scrollY;
+    const dt = t - lastT;
+    if (dt > 0) scrollVel = Math.abs(y - lastY) / dt * 1000;
+    lastY = y; lastT = t;
+    // 페이드 도중에 빠르게 넘기기 시작하면 진행 중인 페이드를 바로 끝냄
+    if (scrollVel > 1200 && revealing.size) {
+      revealing.forEach(el => { if (el.getAnimations) el.getAnimations().forEach(a => a.finish()); });
+      revealing.clear();
+    }
+  }, { passive: true });
+})();
+const revealing = new Set();
+function trackReveal(el) {
+  revealing.add(el);
+  setTimeout(() => revealing.delete(el), 700);
+}
+const revealFast = (entry) =>
+  entry.boundingClientRect.top < window.innerHeight * 0.85 || scrollVel > 1200;
 function initScrollReveal() {
   const els = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) {
@@ -699,16 +725,17 @@ function initScrollReveal() {
   }
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        obs.unobserve(e.target);
-      }
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      if (!el.closest('#intro') && revealFast(e)) el.classList.add('reveal-now');
+      el.classList.add('visible');
+      if (!el.closest('#intro')) trackReveal(el);
+      obs.unobserve(el);
     });
-  }, { threshold: 0, rootMargin: '0px 0px 10% 0px' }); // 화면에 들어오기 직전에 시작 → 빈 화면 지나치는 느낌 줄임
+  }, { threshold: 0, rootMargin: REVEAL_MARGIN });
   els.forEach(el => obs.observe(el));
 }
 
-// 마지막 섹션: 요소별 IntersectionObserver, 한 번에 여러 개 보이면 문서 순서대로 120ms 간격
 function initSeqReveal() {
   // data-reveal-with="<선택자>" 요소는 따로 관찰하지 않고 지정한 요소와 같은 순간·같은 지연으로 등장
   const followers = [...document.querySelectorAll('.reveal-seq[data-reveal-with]')];
@@ -719,20 +746,26 @@ function initSeqReveal() {
     return;
   }
   const withLeader = (leader) => followers.filter(f => leader.matches(f.dataset.revealWith));
+  const STEP = 0.07, MAX = 0.28; // 항목당 0.07s, 총 지연 0.28s 이내
   const obs = new IntersectionObserver((entries) => {
+    let i = 0;
     entries.filter(e => e.isIntersecting)
-      .map(e => e.target)
-      .sort((a, b) => els.indexOf(a) - els.indexOf(b))
-      .forEach((el, i) => {
+      .sort((a, b) => els.indexOf(a.target) - els.indexOf(b.target))
+      .forEach((e) => {
+        const el = e.target;
         obs.unobserve(el);
+        const now = revealFast(e);
+        const delay = now ? 0 : Math.min(i++ * STEP, MAX);
         [el, ...withLeader(el)].forEach(t => {
-          t.style.setProperty('--reveal-delay', (i * 0.12) + 's');
+          if (now) t.classList.add('reveal-now');
+          t.style.setProperty('--reveal-delay', delay + 's');
           t.classList.add('visible');
+          trackReveal(t);
           // 등장 후 지연값 제거 (하트 클릭 등 이후 transition 에 영향 없게)
-          setTimeout(() => t.style.removeProperty('--reveal-delay'), 600 + i * 120 + 50);
+          setTimeout(() => { t.style.removeProperty('--reveal-delay'); t.classList.remove('reveal-now'); }, 600 + delay * 1000);
         });
       });
-  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: 0, rootMargin: REVEAL_MARGIN });
   els.forEach(el => obs.observe(el));
 }
 
