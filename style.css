@@ -446,6 +446,23 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
+/* 카드 문구 텍스트 — Figma 1449:23: Pretendard SemiBold 16px, -2%, 1.6 (셋째 줄 1.8), #2a2420, 카드 중앙 */
+.letter-card-copy {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  color: #2a2420;
+  text-align: center;
+  white-space: nowrap;
+}
+.letter-card-copy .lc-wide { display: inline-block; line-height: 1.8; }
 .letter-card-img {
   position: absolute;
   left: 53.2px;
