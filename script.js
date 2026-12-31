@@ -22,7 +22,7 @@ try {
 // Link Copy
 // ===========================
 function copyLink() {
-  const url = window.location.href;
+  const url = SHARE_URL;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(showToast).catch(fallbackCopy);
   } else {
@@ -69,10 +69,17 @@ function showToast() {
 // ===========================
 // Kakao Share
 // ===========================
+// 공유 카드의 모든 링크는 카카오 콘솔 [플랫폼 > Web 사이트 도메인]에 등록된 실주소로 고정
+// (미리보기 주소·?addcal 같은 파라미터가 섞이지 않게, 앱 실행용 executionParams 는 쓰지 않음)
+const SHARE_URL = 'https://dabin-jaeho.github.io/wedding-invitation/';
+const DIRECTIONS_URL = 'https://map.kakao.com/link/to/' + encodeURIComponent('웨딩시티 신도림') + ',' + VENUE.lat + ',' + VENUE.lng;
+// 길찾기 버튼도 등록 도메인(?go=map)으로 보낸 뒤 여기서 카카오맵으로 넘김
+if (new URLSearchParams(location.search).get('go') === 'map') location.replace(DIRECTIONS_URL);
+
 function kakaoShare() {
-  const pageUrl = location.origin + location.pathname;
-  const imageUrl = new URL('images/cover-couple.jpg', pageUrl).href;
-  const directionsUrl = 'https://map.kakao.com/link/to/' + encodeURIComponent('웨딩시티 신도림') + ',' + VENUE.lat + ',' + VENUE.lng;
+  const pageUrl = SHARE_URL;
+  const imageUrl = SHARE_URL + 'images/cover-couple.jpg';
+  const directionsUrl = SHARE_URL + '?go=map';
   try {
     if (!window.Kakao || !Kakao.isInitialized()) throw new Error('Kakao SDK not ready');
     Kakao.Share.sendDefault({
@@ -200,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231d`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231e`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
