@@ -169,13 +169,47 @@ function initKakaoMap() {
 // ===========================
 const HEART_STORAGE_KEY = 'wedding_heart_clicked_2027';
 
+// 하트 공유 카운터 (Firebase Realtime DB, 경로 /hearts/count). 값이 비어 있으면(null) 기존처럼 이 기기 localStorage 만 사용.
+// 오너가 Firebase 콘솔의 웹 앱 설정 값을 주면 아래에 넣기만 하면 됨 (databaseURL 필수).
+const FIREBASE_CONFIG = null;
+// 예: { apiKey: '...', authDomain: '...firebaseapp.com', databaseURL: 'https://...firebaseio.com', projectId: '...', appId: '...' }
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+let heartRemote = null; // 연결되면 { inc() } — 실패/미설정이면 null (로컬 모드)
+
+function setHeartNum(n) {
+  const el = document.getElementById('heart-num');
+  if (el && Number.isFinite(n)) el.textContent = String(n);
+}
+
+async function initHeartRemote() {
+  if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.databaseURL) return;
+  try {
+    const [{ initializeApp }, { getDatabase, ref, onValue, runTransaction }] = await Promise.all([
+      import(FIREBASE_SDK + 'firebase-app.js'),
+      import(FIREBASE_SDK + 'firebase-database.js'),
+    ]);
+    const db = getDatabase(initializeApp(FIREBASE_CONFIG));
+    const countRef = ref(db, 'hearts/count');
+    onValue(countRef, (snap) => {
+      const v = snap.val();
+      if (typeof v === 'number') setHeartNum(v);
+    }, () => { heartRemote = null; }); // 읽기 실패 → 로컬 모드 유지
+    heartRemote = {
+      inc: () => runTransaction(countRef, (c) => (typeof c === 'number' ? c : 0) + 1),
+    };
+  } catch (err) {
+    heartRemote = null; // 네트워크 실패 등: 조용히 로컬 모드
+  }
+}
+
 function initHeart() {
   if (localStorage.getItem(HEART_STORAGE_KEY)) {
     document.getElementById('heart-wrap').classList.add('clicked');
   }
-  // 저장된 카운트 표시
+  // 저장된 카운트 표시 (공유 카운터가 연결되면 실시간 값으로 덮어씀)
   const saved = localStorage.getItem('wedding_heart_count');
   if (saved) document.getElementById('heart-num').textContent = saved;
+  initHeartRemote();
 }
 
 function handleHeartClick(e) {
@@ -189,14 +223,15 @@ function handleHeartClick(e) {
     setTimeout(() => spawnFloatHeart(cx, cy), i * 80);
   }
 
-  if (localStorage.getItem(HEART_STORAGE_KEY)) return;
+  if (localStorage.getItem(HEART_STORAGE_KEY)) return; // 기기당 1회
   localStorage.setItem(HEART_STORAGE_KEY, '1');
   wrap.classList.add('clicked');
 
   const el = document.getElementById('heart-num');
   const next = (parseInt(el.textContent) || 0) + 1;
-  el.textContent = next;
+  el.textContent = next; // 바로 반영(공유 모드면 onValue 가 서버 값으로 맞춤)
   localStorage.setItem('wedding_heart_count', next);
+  if (heartRemote) heartRemote.inc().catch(() => {}); // 실패해도 로컬 표시는 유지
 
   // transform 을 덮어쓰면 가운데 정렬(translateX(-50%))이 풀려 숫자가 옆으로 튐 → scale 속성만 사용
   el.style.scale = '1.4';

@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "hearts": {
+      "count": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber() && ((!data.exists() && newData.val() == 1) || newData.val() == data.val() + 1)"
+      }
+    },
+    "$other": { ".read": false, ".write": false }
+  }
+}
