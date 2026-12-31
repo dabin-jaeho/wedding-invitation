@@ -207,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231f`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231g`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -372,7 +372,19 @@ function initCoverOpen() {
   if (!cover) return;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PAUSE = 300, PLAY = 1550;
-  let done = false, startTimer = 0, endTimer = 0;
+  let done = false, startTimer = 0, endTimer = 0, titleStarted = false;
+
+  // 'Our Wedding Day' 필기: 펼침과 이름 등장이 끝난 뒤 한 번만 재생 (위로 돌아와도 재생 안 함)
+  function writeTitle(instant) {
+    if (titleStarted) return;
+    titleStarted = true;
+    cover.classList.add(instant ? 'title-done' : 'title-write');
+  }
+  function writeTitleAfterInfo() {
+    const info = cover.querySelector('.cover-info');
+    const anims = (info && info.getAnimations ? info.getAnimations() : []).map((a) => a.finished.catch(() => {}));
+    Promise.all(anims).then(() => setTimeout(() => writeTitle(false), 150));
+  }
 
   function finishNow() {
     if (done) return;
@@ -381,10 +393,11 @@ function initCoverOpen() {
     cover.classList.add('cover-instant', 'cover-open');
     requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.remove('cover-instant')));
     window.removeEventListener('scroll', onScroll);
+    writeTitle(false); // 재생 전/중 스크롤: 표지는 즉시 완성, 글자는 바로 써지기 시작
   }
   function onScroll() { if (window.scrollY > 2) finishNow(); }
 
-  if (reduced || window.scrollY > 2) { finishNow(); return; }
+  if (reduced || window.scrollY > 2) { writeTitle(true); finishNow(); return; }
   window.addEventListener('scroll', onScroll, { passive: true });
 
   const imgs = [...cover.querySelectorAll('.cover-envelope img')];
@@ -398,7 +411,7 @@ function initCoverOpen() {
     startTimer = setTimeout(() => {
       if (done) return;
       cover.classList.add('cover-open');
-      endTimer = setTimeout(() => { done = true; window.removeEventListener('scroll', onScroll); }, PLAY + 50);
+      endTimer = setTimeout(() => { done = true; window.removeEventListener('scroll', onScroll); writeTitleAfterInfo(); }, PLAY + 50);
     }, PAUSE);
   });
 }

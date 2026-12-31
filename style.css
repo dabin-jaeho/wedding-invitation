@@ -194,9 +194,29 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   align-items: flex-start;
   justify-content: center;
   padding-top: 5.5px;
-  animation: fadeInUp 0.9s ease-out 0.2s both;
 }
 .cover-title-img { width: 229px; height: 50px; }
+/* 'Our Wedding Day' 필기 애니메이션: 표지 인트로 맨 마지막에 글자별로 획을 그리고(왼→오) 채움이 페이드인.
+   재생 전에는 숨김. --i = 글자 순서(0–12), 획 0.45s + 간격 0.12s → 채움 0.3s, 총 약 2.2s */
+.cover-title-svg { overflow: visible; }
+.cover-title-svg path {
+  fill-opacity: 0;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  stroke-opacity: 0; /* 재생 전 점 잔상 방지 */
+  stroke-linecap: butt;
+}
+#cover.title-write .cover-title-svg path {
+  --t: calc(var(--i) * 0.12s);
+  animation:
+    owDraw 0.45s cubic-bezier(0.45, 0, 0.55, 1) var(--t) both,
+    owFill 0.3s ease-out calc(var(--t) + 0.45s) both,
+    owStrokeOut 0.3s ease-out calc(var(--t) + 0.45s) forwards;
+}
+#cover.title-done .cover-title-svg path { animation: none; fill-opacity: 1; stroke-opacity: 0; }
+@keyframes owDraw { 0% { stroke-dashoffset: 1; stroke-opacity: 0; } 2%, 100% { stroke-opacity: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes owFill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+@keyframes owStrokeOut { from { stroke-opacity: 1; } to { stroke-opacity: 0; } }
 
 /* Envelope (back flap + photo + translucent front) */
 .cover-envelope {
