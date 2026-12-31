@@ -1481,14 +1481,14 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .cal-add-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 12px 42px;
+  gap: 5px;
+  padding: 13px 46px; /* 글자 12→14px 에 맞춰 살짝 키움 (높이 44→48) */
   background: #2a2420;
   border-radius: 100px;
   color: white;
   font-family: 'Pretendard', sans-serif;
   font-weight: 500;
-  font-size: 12px;
+  font-size: 14px;
   text-transform: uppercase;
   white-space: nowrap;
   text-decoration: none;
@@ -1518,5 +1518,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(42, 36, 32, 0.45); }
   50%      { box-shadow: 0 0 0 10px rgba(42, 36, 32, 0); }
 }
+.cal-add-btn .icon-clip { width: 23px; height: 23px; } /* 아이콘도 같은 비율(×7/6) */
+.cal-add-btn .icon-24 { width: 28px; height: 28px; }
 .cal-add-btn.cal-pulse { animation: calPulse 1.2s ease-out 4; }
 @media (prefers-reduced-motion: reduce) { .cal-add-btn.cal-pulse { animation: none; outline: 2px solid #2a2420; outline-offset: 3px; } }
