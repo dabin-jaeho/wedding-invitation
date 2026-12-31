@@ -214,6 +214,9 @@ function initGallery() {
   if (totalEl) totalEl.textContent = n;
 
   const a = document.getElementById('gallery-main-img');
+  // 원본을 받기 전에도 src 가 비지 않게 투명 1px (src 없는 img 는 일부 모바일 브라우저에서 엑스박스)
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  if (!a.getAttribute('src')) a.src = BLANK;
   const b = a.cloneNode(false);
   b.removeAttribute('id');
   b.classList.remove('is-current');
@@ -249,7 +252,7 @@ function initGallery() {
 
   function show(i, animate) {
     i = (i + n) % n;
-    if (started && i === current && front.getAttribute('src')) return;
+    if (started && i === current) return;
     current = i;
     mark(i);
     centerThumb(i, true);

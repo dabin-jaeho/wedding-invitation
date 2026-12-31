@@ -797,10 +797,13 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   flex: 1;
   text-align: center;
 }
+/* 0.5px 선 (Figma Line 1: black 30%). 높이 0.5px SVG 이미지는 iOS WebKit 에서 엑스박스로 보여 CSS 로 그림 */
 .cal-line {
   width: 100%;
-  height: auto;
-  display: block;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.3);
+  transform: scaleY(0.5);
+  flex-shrink: 0;
 }
 .cal-weeks {
   display: flex;
@@ -1101,6 +1104,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   will-change: opacity, transform;
 }
 .gallery-main-img.is-current { opacity: 1; z-index: 1; }
+.gallery-main-img:not([src]) { visibility: hidden; } /* src 없는 대기 레이어는 엑스박스 방지 */
 /* 새 사진: 1.04 → 1 로 살짝 가라앉으며 페이드 인 */
 .gallery-main-img.is-entering {
   animation: galleryIn 450ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
