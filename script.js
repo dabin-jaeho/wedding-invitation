@@ -2,7 +2,12 @@
 // Kakao SDK Init
 // ===========================
 // JavaScript 키 (공개 클라이언트 키, developers.kakao.com 에 등록된 도메인에서만 동작)
-const KAKAO_APP_KEY = '3683868fde2d7c4f77f268cb84d7bf93';
+// 키마다 등록 도메인이 하나라서 hostname 으로 고릅니다. 새 도메인은 한 줄 추가하면 됩니다.
+const KAKAO_KEYS = {
+  'dabin-jaeho.github.io': '9ff317ee8e99d17c046f5576d30d54bd',
+  'raw.githack.com': '3683868fde2d7c4f77f268cb84d7bf93',
+};
+const KAKAO_APP_KEY = KAKAO_KEYS[location.hostname] || KAKAO_KEYS['raw.githack.com'];
 
 // 웨딩시티 신도림 (서울특별시 구로구 새말로 97 신도림테크노마트)
 const VENUE = { name: '웨딩시티 아모르홀', lat: 37.50705, lng: 126.89022 }; // 카카오 장소검색 '웨딩시티 신도림' (id 326511102)
