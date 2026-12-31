@@ -305,37 +305,48 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 /* ===========================
    ① Cover 후반 — Figma 1449:18 (tilted photos + letter card)
    =========================== */
-#intro {
+/* Pin distance for the card → full-screen letter transition */
+#intro-wrap {
   position: relative;
-  height: 910px;
+  height: calc(100vh + 900px);
+  height: calc(100dvh + 900px);
+}
+#intro {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 #intro .sec-bg-texture { width: 166.59%; left: -33.29%; }
+/* Figma frame (390x910) centered vertically in the viewport */
+.intro-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 455px);
+  height: 910px;
+}
 .intro-item {
   position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
+  will-change: transform, opacity;
 }
 .intro-photo-1 {
   left: calc(50% - 58.07px);
-  bottom: 475.06px;
+  top: 105.23px;
   width: 255.853px;
   height: 329.714px;
   transform: translateX(-50%);
 }
 .intro-photo-2 {
   left: calc(50% + 108.07px);
-  bottom: 320.72px;
+  top: 242.48px;
   width: 290.027px;
   height: 346.798px;
   transform: translateX(-50%);
-}
-.intro-card-wrap {
-  left: calc(50% - 170px);
-  top: 508.22px;
-  width: 340.407px;
-  height: 299.02px;
 }
 .intro-photo {
   position: relative;
@@ -349,50 +360,57 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .intro-photo img { position: absolute; max-width: none; }
 .intro-photo-img-1 { width: 114.44%; height: 117.13%; left: -15.09%; top: -0.1%; }
 .intro-photo-img-2 { inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.intro-card {
-  position: relative;
-  width: 296px;
-  height: 242px;
+
+/* Letter paper: a full-viewport layer clipped to the card (296x242, -12.18deg) at
+   progress 0 and unclipped/straight at 1. Initial values = progress 0 at a 844px
+   viewport; script.js updates them on scroll. Card center in the Figma frame: (195.2, 657.7). */
+.letter-paper,
+.letter-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, clip-path, opacity;
+  transform-origin: 50% 50%;
+}
+.letter-paper {
   overflow: hidden;
-  box-shadow: 1px 1px 2px 0 rgba(0,0,0,0.15);
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: translate(0.2px, 202.7px) rotate(-12.18deg);
+  clip-path: inset(301px 47px 301px 47px);
 }
-.intro-card-text {
-  position: relative;
-  flex-shrink: 0;
-  width: 318px;
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 500;
-  font-size: 13px;
-  line-height: 1.6;
-  letter-spacing: -0.26px;
-  color: #2a2420;
-  text-align: center;
+.letter-shadow {
+  width: 296px;
+  height: 242px;
+  left: calc(50% - 148px);
+  top: calc(50% - 121px);
+  box-shadow: 1px 1px 2px 0 rgba(0,0,0,0.15);
+  transform: translate(0.2px, 202.7px) rotate(-12.18deg);
 }
-
-/* ===========================
-   ② 청첩장 문구 — Figma 1449:24
-   =========================== */
-#letter {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 130px 0;
-}
+.intro-card-text,
 .letter-text {
-  position: relative;
-  z-index: 1;
-  width: 318px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   font-family: 'Pretendard', sans-serif;
   font-weight: 500;
-  font-size: 14px;
   line-height: 1.6;
   color: #2a2420;
   text-align: center;
+  white-space: nowrap;
+}
+.intro-card-text { font-size: 13px; letter-spacing: -0.26px; }
+/* ② 청첩장 문구 — Figma 1449:24 */
+.letter-text { font-size: 14px; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-paper, .letter-shadow, .intro-item, .intro-card-text, .letter-text {
+    transition: opacity 0.4s ease;
+  }
 }
 
 /* ===========================

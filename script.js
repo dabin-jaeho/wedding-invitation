@@ -261,6 +261,68 @@ function initCoverOpen() {
 }
 
 // ===========================
+// 표지 후반 → 청첩장 문구: letter card grows to full screen (scroll-scrubbed)
+// ===========================
+function initLetterGrow() {
+  const wrap = document.getElementById('intro-wrap');
+  const stage = document.getElementById('intro');
+  if (!wrap || !stage) return;
+  const paper = stage.querySelector('.letter-paper');
+  const shadow = stage.querySelector('.letter-shadow');
+  const cardText = stage.querySelector('.intro-card-text');
+  const letterText = stage.querySelector('.letter-text');
+  const photo1 = stage.querySelector('.intro-photo-1');
+  const photo2 = stage.querySelector('.intro-photo-2');
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const CARD_W = 296, CARD_H = 242, CARD_ROT = -12.18;
+  const CARD_CX = 195.2, CARD_CY = 657.7, FRAME_W = 390, FRAME_H = 910; // Figma 1449:18
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const range01 = (p, a, b) => clamp01((p - a) / (b - a));
+
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const dist = wrap.offsetHeight - H;
+    let p = dist > 0 ? clamp01((window.scrollY - wrap.offsetTop) / dist) : 0;
+    if (reduced) p = p < 0.5 ? 0 : 1;
+
+    const g = smooth(range01(p, 0, 0.85));       // card geometry
+    const inv = 1 - g;
+    const dx = (CARD_CX - FRAME_W / 2) * inv;     // card center relative to stage center
+    const dy = (CARD_CY - FRAME_H / 2) * inv;
+    const insetY = Math.max(0, (H - CARD_H) / 2) * inv;
+    const insetX = Math.max(0, (W - CARD_W) / 2) * inv;
+    const rot = CARD_ROT * inv;
+    const tf = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${rot.toFixed(3)}deg)`;
+    paper.style.transform = tf;
+    paper.style.clipPath = `inset(${insetY.toFixed(2)}px ${insetX.toFixed(2)}px)`;
+    shadow.style.transform = tf;
+    shadow.style.opacity = (1 - range01(p, 0, 0.2)).toFixed(3);
+
+    const out = range01(p, 0.28, 0.48);
+    cardText.style.opacity = (1 - out).toFixed(3);
+    cardText.style.transform = `translate(-50%, -50%) scale(${(1 + 0.12 * smooth(range01(p, 0, 0.6))).toFixed(4)})`;
+    const lin = smooth(range01(p, 0.52, 0.82));
+    letterText.style.opacity = lin.toFixed(3);
+    letterText.style.transform = `translate(-50%, -50%) translateY(${(8 * (1 - lin)).toFixed(2)}px)`;
+
+    const d = smooth(range01(p, 0, 0.6));
+    const fade = (1 - range01(p, 0, 0.5)).toFixed(3);
+    photo1.style.transform = `translateX(-50%) translate3d(${(-60 * d).toFixed(1)}px, ${(-90 * d).toFixed(1)}px, 0) rotate(${(-6 * d).toFixed(2)}deg)`;
+    photo2.style.transform = `translateX(-50%) translate3d(${(70 * d).toFixed(1)}px, ${(-70 * d).toFixed(1)}px, 0) rotate(${(6 * d).toFixed(2)}deg)`;
+    photo1.style.opacity = fade;
+    photo2.style.opacity = fade;
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', req, { passive: true });
+  window.addEventListener('resize', req);
+  update();
+}
+
+// ===========================
 // Background Music
 // ===========================
 let musicPlaying = false;
@@ -414,6 +476,7 @@ function initScrollReveal() {
 document.addEventListener('DOMContentLoaded', () => {
   initHeart();
   initCoverOpen();
+  initLetterGrow();
   // initLetterRise(); // 새 표지(Figma)는 전체 화면으로 보여야 하므로 비활성화
   initParentsScroll();
   initDDay();
