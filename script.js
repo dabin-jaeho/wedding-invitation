@@ -577,11 +577,10 @@ function initParentsSimple(wrapper) {
   const sec = document.getElementById('parents');
   const parentsTop = wrapper.querySelector('.parents-top');
   const ringWrap = document.getElementById('ring-wrap');
-  const ringImg = ringWrap.querySelector('.ring-img');
   const cols = wrapper.querySelector('.parents-adult-cols');
   const [groom, bride] = wrapper.querySelectorAll('.adult-col');
   const heart = wrapper.querySelector('.adult-heart');
-  const lines = [...wrapper.querySelectorAll('.parents-lines p')];
+  const linesWrap = wrapper.querySelector('.parents-lines');
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (reduced || !('IntersectionObserver' in window)) {
@@ -591,10 +590,8 @@ function initParentsSimple(wrapper) {
   }
 
   wrapper.classList.add('pin-steps');
-  const PIN = 800; // 고정된 채로 스크롤하는 거리 (반지 → 혼주 줄)
+  const PIN = 480; // 고정 거리: 스크롤 한 번 → 반지, 한 번 더 → 혼주 두 줄
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  const smooth = (t) => t * t * (3 - 2 * t);
-  const range01 = (p, a, b) => clamp01((p - a) / (b - a));
   let stickyTop = 0, ticking = false, brideTimer = 0;
 
   function layout() {
@@ -607,14 +604,9 @@ function initParentsSimple(wrapper) {
   function update() {
     ticking = false;
     const p = clamp01((stickyTop - wrapper.getBoundingClientRect().top) / PIN);
-    const r = smooth(range01(p, 0.08, 0.45));
-    ringImg.style.opacity = r.toFixed(3);
-    ringImg.style.transform = `translateY(${(36 * (1 - r)).toFixed(1)}px) rotate(${(21.66 - 14 * (1 - r)).toFixed(2)}deg)`;
-    lines.forEach((el, i) => {
-      const t = smooth(range01(p, 0.55 + i * 0.1, 0.8 + i * 0.1));
-      el.style.opacity = t.toFixed(3);
-      el.style.transform = `translateY(${(20 * (1 - t)).toFixed(1)}px)`;
-    });
+    // 단계 도달 시 클래스만 토글 → CSS 시간 기반 트랜지션(0.6s)으로 한 번에 재생, 위로 가면 역순
+    ringWrap.classList.toggle('step-on', p >= 0.12);
+    linesWrap.classList.toggle('step-on', p >= 0.6);
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
 
