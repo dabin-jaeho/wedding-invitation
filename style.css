@@ -13,6 +13,15 @@ body {
 @media screen and (max-width: 480px) {
   body { max-width: 100%; }
 }
+/* Wide screens: the 390px invitation column floats on a slightly darker page */
+@media screen and (min-width: 481px) {
+  html { background: #ebe9e2; }
+  body {
+    position: relative;
+    min-height: 100vh;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+  }
+}
 img { display: block; }
 a { text-decoration: none; }
 button { border: none; cursor: pointer; background: none; padding: 0; }
