@@ -67,6 +67,7 @@ function showToast() {
 function kakaoShare() {
   const pageUrl = location.origin + location.pathname;
   const imageUrl = new URL('images/cover-couple.jpg', pageUrl).href;
+  const directionsUrl = 'https://map.kakao.com/link/to/' + encodeURIComponent('웨딩시티 신도림') + ',' + VENUE.lat + ',' + VENUE.lng;
   try {
     if (!window.Kakao || !Kakao.isInitialized()) throw new Error('Kakao SDK not ready');
     Kakao.Share.sendDefault({
@@ -79,10 +80,16 @@ function kakaoShare() {
         imageHeight: 1400,
         link: { mobileWebUrl: pageUrl, webUrl: pageUrl },
       },
-      buttons: [{
-        title: '청첩장 보기',
-        link: { mobileWebUrl: pageUrl, webUrl: pageUrl },
-      }],
+      buttons: [
+        {
+          title: '청첩장 보기',
+          link: { mobileWebUrl: pageUrl, webUrl: pageUrl },
+        },
+        {
+          title: '길찾기',
+          link: { mobileWebUrl: directionsUrl, webUrl: directionsUrl },
+        },
+      ],
     });
   } catch (e) {
     // SDK 로드/도메인 문제 시 링크 복사로 대체
