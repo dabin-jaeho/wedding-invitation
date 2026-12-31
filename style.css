@@ -419,21 +419,48 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   position: absolute;
   left: 50%;
   top: 50%;
-  /* 초기값 = 카드 상태(13px 카드 문구 크기, 첫 문단이 카드 중앙). script.js 가 스크롤에 맞춰 갱신 */
-  transform: translate(-50%, -50%) scale(0.9286);
-  translate: 0 61.6px; /* 첫 문단이 가운데 오도록. 둘째 문단 단계에서 0 으로 (시간 기반) */
+  /* 초기값 = 카드 상태(첫 문단 숨김, 가운데). script.js 가 스크롤에 맞춰 갱신 */
+  transform: translate(-50%, -50%) scale(0.94);
+  translate: 0 52px; /* 첫 문단이 가운데 오도록. 둘째 문단 단계에서 0 으로 (시간 기반) */
   transition: translate 0.6s ease-out;
   font-family: 'Pretendard', sans-serif;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   color: #2a2420;
   text-align: center;
   white-space: nowrap;
   display: flex;
   flex-direction: column;
-  gap: 56px; /* ② 청첩장 문구 — Figma 1449:24 */
+  gap: 32px; /* ② 청첩장 문구 — Figma 1449:24 */
 }
+.letter-p1 { opacity: 0; }
+/* 카드 문구 — Figma 1449:23: 나눔명조 Bold 16px, -2%, 1.6 / 셋째 줄 ExtraBold 1.8. 카드(=paper) 중앙 */
+.letter-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 318px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.letter-card-copy {
+  margin: 0;
+  font-family: 'Nanum Myeongjo', serif;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  color: #2a2420;
+  text-align: center;
+  white-space: nowrap;
+}
+.letter-card-copy .lc-strong { font-weight: 800; display: inline-block; line-height: 1.8; }
+/* 손글씨 이미지로 교체 시 (index.html 주석 참고): 카드(296x242) 안에 여백 두고 맞춤 */
+.letter-card-img { display: block; max-width: 260px; max-height: 200px; width: auto; height: auto; }
 .letter-text p { margin: 0; }
 .lt-line {
   display: block;

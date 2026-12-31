@@ -207,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231j`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231k`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -420,6 +420,8 @@ function initLetterGrow() {
   const paper = stage.querySelector('.letter-paper');
   const shadow = stage.querySelector('.letter-shadow');
   const letterText = stage.querySelector('.letter-text');
+  const card = stage.querySelector('.letter-card');   // 카드 문구(또는 손글씨 이미지)
+  const p1 = stage.querySelector('.letter-p1');
   const p2 = stage.querySelector('.letter-p2');
   const photo1 = stage.querySelector('.intro-photo-1');
   const photo2 = stage.querySelector('.intro-photo-2');
@@ -454,9 +456,12 @@ function initLetterGrow() {
     shadow.style.transform = tf;
     shadow.style.opacity = (1 - range01(p, 0, 0.12)).toFixed(3);
 
-    // 첫 문단: 카드(13px) → 페이지(14px) 크기만 스크럽
-    const scale = 13 / 14 + (1 - 13 / 14) * g;
-    letterText.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+    // 카드 문구 → 첫 문단: 카드가 커지는 동안 카드 문구는 살짝 커지며 사라지고, 같은 문구의 페이지 첫 문단이 나타남 (스크럽)
+    const cardOut = range01(g, 0.25, 0.65), p1In = range01(g, 0.45, 0.9);
+    card.style.opacity = (1 - cardOut).toFixed(3);
+    card.style.transform = `translate(-50%, -50%) scale(${(1 + 0.06 * cardOut).toFixed(4)})`;
+    p1.style.opacity = p1In.toFixed(3);
+    letterText.style.transform = `translate(-50%, -50%) scale(${(0.94 + 0.06 * p1In).toFixed(4)})`;
     // 둘째 문단 단계: 첫 문단이 피그마 위치로 올라가고 3줄이 함께 올라옴 (CSS transition, 위로 가면 역순)
     const stepOn = p >= 0.85;
     letterText.classList.toggle('step-on', stepOn);
@@ -474,7 +479,7 @@ function initLetterGrow() {
     geo.W = stage.clientWidth; geo.H = stage.clientHeight;
     geo.dist = wrap.offsetHeight - geo.H;
     geo.top = wrap.getBoundingClientRect().top + window.scrollY;
-    geo.shift = (p2.offsetHeight + 56) / 2;
+    geo.shift = (p2.offsetHeight + 32) / 2; // gap 32 (Figma 1449:24)
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', req, { passive: true });
