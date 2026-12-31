@@ -171,8 +171,15 @@ const HEART_STORAGE_KEY = 'wedding_heart_clicked_2027';
 
 // 하트 공유 카운터 (Firebase Realtime DB, 경로 /hearts/count). 값이 비어 있으면(null) 기존처럼 이 기기 localStorage 만 사용.
 // 오너가 Firebase 콘솔의 웹 앱 설정 값을 주면 아래에 넣기만 하면 됨 (databaseURL 필수).
-const FIREBASE_CONFIG = null;
-// 예: { apiKey: '...', authDomain: '...firebaseapp.com', databaseURL: 'https://...firebaseio.com', projectId: '...', appId: '...' }
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDjTkKBlxVkYO9C7fmUO_vnQGeJFyNjFTM',
+  authDomain: 'wedding-invitation-49317.firebaseapp.com',
+  databaseURL: 'https://wedding-invitation-49317-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'wedding-invitation-49317',
+  storageBucket: 'wedding-invitation-49317.firebasestorage.app',
+  messagingSenderId: '307855622862',
+  appId: '1:307855622862:web:ee6096ec1ad1297ae0069f',
+}; // 웹 앱 공개 설정 값(비밀 아님). 접근 제어는 firebase/database.rules.json 규칙으로
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 let heartRemote = null; // 연결되면 { inc() } — 실패/미설정이면 null (로컬 모드)
 
@@ -242,7 +249,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231o`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231p`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
