@@ -197,27 +197,67 @@ function initLetterRise() {
 }
 
 // ===========================
-// Cover scroll motion (Figma 1449:4 → 1449:342)
+// Cover open motion (Figma 1449:4 → 1449:342)
 // ===========================
-// While the cover is pinned, scroll progress tilts the envelope (+6.17°, 12px down)
-// and slides the photo up out of it (-4.87°, 32px up).
-function initCoverScroll() {
-  const wrap = document.getElementById('cover-wrap');
+// The first downward scroll gesture at the top (wheel / swipe / key) plays the
+// open animation once while the page is held still; afterwards scrolling is
+// normal. Returning to the very top closes it again so it can replay.
+function initCoverOpen() {
   const cover = document.getElementById('cover');
-  if (!wrap || !cover) return;
-  let ticking = false;
-  function update() {
-    ticking = false;
-    const range = wrap.offsetHeight - cover.offsetHeight;
-    const t = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
-    const eased = t * t * (3 - 2 * t); // smoothstep
-    cover.style.setProperty('--cp', eased.toFixed(4));
+  if (!cover) return;
+  const DURATION = 650;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let open = false;
+  let lockedUntil = 0;
+  let touchY = null;
+  let maxSinceOpen = 0;
+
+  const atTop = () => window.scrollY <= 2;
+  const locked = () => Date.now() < lockedUntil;
+
+  function setOpen(v) {
+    open = v;
+    maxSinceOpen = 0;
+    cover.classList.toggle('cover-open', v);
   }
-  window.addEventListener('scroll', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  // Returns true if this gesture should be swallowed (animation starts or is playing).
+  function tryOpen() {
+    if (locked()) return true;
+    if (open || !atTop()) return false;
+    setOpen(true);
+    lockedUntil = reduced ? 0 : Date.now() + DURATION;
+    return !reduced;
+  }
+
+  if (reduced || !atTop()) setOpen(true);
+
+  window.addEventListener('wheel', (e) => {
+    if (e.deltaY > 0 ? tryOpen() : locked()) e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchstart', (e) => {
+    touchY = e.touches[0].clientY;
   }, { passive: true });
-  window.addEventListener('resize', update);
-  update();
+  window.addEventListener('touchmove', (e) => {
+    if (touchY === null) return;
+    const dy = touchY - e.touches[0].clientY; // > 0 = swipe up (scroll down)
+    if (locked()) { e.preventDefault(); return; }
+    if (dy > 0 && tryOpen()) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('touchend', () => { touchY = null; }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    const keys = ['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'];
+    if (!keys.includes(e.key) || e.target.closest('input, textarea')) return;
+    if (tryOpen()) e.preventDefault();
+  });
+
+  window.addEventListener('scroll', () => {
+    maxSinceOpen = Math.max(maxSinceOpen, window.scrollY);
+    if (!atTop() && !open) setOpen(true);           // e.g. scrollbar drag, anchor jump
+    // close only after the user actually scrolled away and came back (ignores iOS bounce)
+    else if (atTop() && open && maxSinceOpen > 40 && !locked() && !reduced) setOpen(false);
+  }, { passive: true });
 }
 
 // ===========================
@@ -373,7 +413,7 @@ function initScrollReveal() {
 // ===========================
 document.addEventListener('DOMContentLoaded', () => {
   initHeart();
-  initCoverScroll();
+  initCoverOpen();
   // initLetterRise(); // 새 표지(Figma)는 전체 화면으로 보여야 하므로 비활성화
   initParentsScroll();
   initDDay();

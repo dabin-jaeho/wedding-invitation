@@ -160,16 +160,11 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Scroll-driven cover (Figma 1449:4 → 1449:342): the cover stays pinned while
-   the envelope tilts and the photo slides up out of it, then scrolls away. */
-#cover-wrap {
-  position: relative;
-  height: calc(100vh + 360px);
-  height: calc(100dvh + 360px);
-}
+/* Cover open motion (Figma 1449:4 → 1449:342): the first scroll gesture on the
+   cover plays it once (see initCoverOpen in script.js). */
+#cover-wrap { position: relative; }
 #cover {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100vh;
   height: 100dvh;
   min-height: 600px;
@@ -218,13 +213,22 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   border: 3px solid #fdfcf6;
   transform: translateX(-50%);
 }
-/* Scroll progress --cp: 0 = 1449:4, 1 = 1449:342 */
+/* Closed = 1449:4, .cover-open = 1449:342 */
 .cover-env-back,
-.cover-env-front {
-  transform: translateY(calc(var(--cp, 0) * 12px)) rotate(calc(var(--cp, 0) * 6.17deg));
-}
+.cover-env-front,
 .cover-env-photo {
-  transform: translateX(-50%) translateY(calc(var(--cp, 0) * -32px)) rotate(calc(var(--cp, 0) * -4.87deg));
+  transition: transform 0.6s cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+.cover-env-photo { transition-duration: 0.65s; }
+#cover.cover-open .cover-env-back,
+#cover.cover-open .cover-env-front {
+  transform: translateY(12px) rotate(6.17deg);
+}
+#cover.cover-open .cover-env-photo {
+  transform: translateX(-50%) translateY(-32px) rotate(-4.87deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-env-back, .cover-env-front, .cover-env-photo { transition: none; }
 }
 .cover-envelope img { position: absolute; max-width: none; }
 .cover-env-back img  { width: 213.93%; height: 134.21%; left: -5.85%;   top: -15.96%; }
