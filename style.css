@@ -8,6 +8,7 @@ body {
   max-width: 390px;
   margin: 0 auto;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 @media screen and (max-width: 480px) {
   body { max-width: 100%; }
@@ -435,9 +436,10 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   position: relative;
   height: auto;
   flex-direction: column;
-  gap: 68px;
-  padding: 130px 30px;
+  gap: 80px;
+  padding: 180px 30px;
 }
+.no-childhood .parents-phase-2 { gap: 80px; }
 .no-childhood .parents-phase-1,
 .no-childhood .parents-phase-2 {
   position: relative;
@@ -538,12 +540,34 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 }
 
 /* Phase 2 — adult couple photos */
+.parents-phase-2 { gap: 80px; }
 .parents-adult-cols {
   position: relative;
   display: flex;
   gap: 10px;
   align-items: flex-start;
 }
+.adult-heart {
+  position: absolute;
+  left: 50%;
+  bottom: 0.26px;
+  width: 22px;
+  height: 20px;
+  transform: translateX(-50%);
+}
+.parents-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.parents-lines p { display: flex; gap: 12px; justify-content: center; }
+.pl-parents { font-weight: 400; color: #f4f0df; }
+.pl-name { font-weight: 600; color: #f6f5f1; }
 .adult-col {
   display: flex;
   flex-direction: column;
@@ -554,7 +578,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .adult-photo-box {
   position: relative;
   width: 160px;
-  height: 190px;
+  height: 230px;
   overflow: hidden;
   flex-shrink: 0;
   background: #131313;
@@ -588,11 +612,12 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   line-height: normal;
 }
 
-/* Ring overlay — Figma position: left 92.56px, top 84.29px, flex center */
+/* Ring overlay — Figma 1449:73: left calc(50% + 0.35px) centered, top 38.1px */
 .ring-wrap {
   position: absolute;
-  left: 92.56px;
-  top: 84.29px;
+  left: calc(50% + 0.35px);
+  top: 38.1px;
+  transform: translateX(-50%);
   width: 154.613px;
   height: 184.303px;
   display: flex;
@@ -635,7 +660,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
+  gap: 40px;
   justify-content: center;
 }
 .cal-title-group {
@@ -772,12 +797,12 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
    ⑥ Location + Info
    =========================== */
 #location {
-  background: #fdfcf6;
+  background: #f8f7f0;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 130px 20px;
-  gap: 80px;
+  gap: 100px;
   overflow: hidden;
 }
 .location-top {
@@ -842,6 +867,12 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   width: 100%;
   flex-shrink: 0;
 }
+.map-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
 .map-btns {
   display: flex;
   gap: 10px;
@@ -858,7 +889,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   padding: 12px 8px;
   color: white;
   font-family: 'Pretendard', sans-serif;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 12px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -878,6 +909,14 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   width: 100%;
   overflow: hidden;
 }
+.info-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+.info-list .info-divider { background: #f8f7f0; }
 .info-divider {
   height: 4px;
   width: 100%;
@@ -908,52 +947,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   font-size: 13px;
   line-height: 1.4;
 }
-
-/* ===========================
-   ⑦ Information
-   =========================== */
-#information {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 50px;
-  padding: 130px 20px;
-  overflow: hidden;
-}
-.info-dark-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.info-dark-black {
-  position: absolute;
-  inset: 0;
-  background: black;
-}
-.info-dark-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.2;
-  max-width: none;
-}
-.info-title-img {
-  position: relative;
-  z-index: 1;
-  width: 149.25px;
-  height: 39.188px;
-  flex-shrink: 0;
-  display: block;
-}
-#information .info-box {
-  position: relative;
-  z-index: 1;
-  padding: 48px 28px;
-}
+.info-item:last-child p { line-height: 1.5; }
 
 /* ===========================
    ⑧ Photo Book
@@ -979,8 +973,8 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   width: 100%;
 }
 .gallery-main {
-  background: #3e3e3e;
-  height: 410px;
+  background: #000;
+  height: 461px;
   width: 100%;
   flex-shrink: 0;
   overflow: hidden;
@@ -1005,7 +999,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 }
 .gallery-thumbs::-webkit-scrollbar { display: none; }
 .gallery-thumb {
-  background: #3e3e3e;
+  background: #000;
   width: 96px;
   height: 116px;
   flex-shrink: 0;
@@ -1045,7 +1039,14 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 50px;
+  gap: 68px;
+  width: 100%;
+}
+.last-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 42px;
   width: 100%;
 }
 .last-title-group {
@@ -1109,17 +1110,17 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .celebrate-photo-wrap {
   position: relative;
   width: 100%;
-  height: 264px;
+  height: 306px;
   overflow: hidden;
   flex-shrink: 0;
 }
 .celebrate-photo {
   position: absolute;
   max-width: none;
-  width: 110.69%;
-  height: 199.98%;
+  width: 100%;
+  height: 151.94%;
   left: 0;
-  top: -24.27%;
+  top: -2.99%;
   pointer-events: none;
 }
 .celebrate-btns {
