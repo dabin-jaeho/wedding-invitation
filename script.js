@@ -233,9 +233,18 @@ function initDDay() {
 // ===========================
 // Parents two-phase scroll
 // ===========================
+// 어린 시절 사진: 보류 중 (false = 숨김, 성인 사진 + 반지만 바로 표시).
+// true로 바꾸면 원래의 2단계 스크롤(어린 시절 → 성인)로 돌아갑니다. 이미지 파일은 그대로 있습니다.
+const SHOW_CHILDHOOD_PHOTOS = false;
+
 function initParentsScroll() {
   const wrapper = document.getElementById('parents-wrapper');
   if (!wrapper) return;
+
+  if (!SHOW_CHILDHOOD_PHOTOS) {
+    initParentsSimple(wrapper);
+    return;
+  }
 
   const phase1 = wrapper.querySelector('.parents-phase-1');
   const phase2 = wrapper.querySelector('.parents-phase-2');
@@ -278,6 +287,28 @@ function initParentsScroll() {
   update();
 }
 
+function initParentsSimple(wrapper) {
+  wrapper.classList.add('no-childhood');
+  const parentsTop = wrapper.querySelector('.parents-top');
+  const ringWrap = document.getElementById('ring-wrap');
+  const cols = wrapper.querySelector('.parents-adult-cols');
+  if (!('IntersectionObserver' in window)) {
+    parentsTop.classList.add('p-visible');
+    ringWrap.classList.add('ring-animate');
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      if (e.target === parentsTop) parentsTop.classList.add('p-visible');
+      if (e.target === cols) setTimeout(() => ringWrap.classList.add('ring-animate'), 300);
+      obs.unobserve(e.target);
+    });
+  }, { threshold: 0.4 });
+  obs.observe(parentsTop);
+  obs.observe(cols);
+}
+
 // ===========================
 // Floating hearts
 // ===========================
@@ -318,7 +349,7 @@ function initScrollReveal() {
 // ===========================
 document.addEventListener('DOMContentLoaded', () => {
   initHeart();
-  initLetterRise();
+  // initLetterRise(); // 새 표지(Figma)는 전체 화면으로 보여야 하므로 비활성화
   initParentsScroll();
   initDDay();
   initScrollReveal();

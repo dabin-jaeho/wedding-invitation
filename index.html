@@ -15,45 +15,81 @@
 </head>
 <body>
 
-<!-- ① Cover -->
+<!-- ① Cover (표지-초반) -->
 <section id="cover">
-  <div class="cover-photo-bg">
-    <div class="cover-photo-dark"></div>
-    <img src="images/cover-photo.png" alt="" class="cover-photo-img">
+  <div class="sec-bg">
+    <div class="sec-bg-color" style="background:#131313;"></div>
   </div>
   <button id="music-btn" class="music-btn" onclick="toggleMusic()" aria-label="음악 재생">
     <span class="music-note">♪</span>
   </button>
-  <div class="cover-content">
-    <div class="cover-titles">
-      <p class="cover-to-our-wedding">To our Wedding</p>
-      <div class="cover-names-row">
-        <span class="cover-name-kr">허재호</span>
-        <span class="cover-name-and">And</span>
-        <span class="cover-name-kr">이다빈</span>
-      </div>
+  <h1 class="cover-title">
+    <img src="images/svg/our-wedding-day.svg" alt="Our Wedding Day" class="cover-title-img">
+  </h1>
+  <div class="cover-envelope">
+    <div class="cover-env-back">
+      <img src="images/cover-envelope.png" alt="">
+    </div>
+    <div class="cover-env-photo">
+      <img src="images/cover-couple.jpg" alt="">
+    </div>
+    <div class="cover-env-front">
+      <img src="images/cover-envelope.png" alt="">
+    </div>
+  </div>
+  <div class="cover-info">
+    <div class="cover-names-row">
+      <span class="cover-name-kr">허재호</span>
+      <span class="cover-name-and">And</span>
+      <span class="cover-name-kr">이다빈</span>
     </div>
     <div class="cover-date-info">
-      <img src="images/svg/cover-date.svg" alt="2027. 04. 11 (SUN) 11AM" class="cover-date-img">
-      <img src="images/svg/cover-venue.svg" alt="웨딩시티 아모르홀 8F" class="cover-venue-img">
+      <img src="images/svg/cover-date-2.svg" alt="2027.04.11 (SUN) 11AM" class="cover-date-img">
+      <p class="cover-venue">웨딩시티 아모르홀 8F</p>
     </div>
   </div>
 </section>
 
-<!-- ③ Letter -->
+<!-- ① Cover 후반: tilted photos + letter card -->
+<section id="intro">
+  <div class="sec-bg">
+    <div class="sec-bg-color" style="background:#f7f7f6;"></div>
+    <img src="images/bg-texture.png" alt="" class="sec-bg-texture blend-darken letter-texture-opacity">
+  </div>
+  <div class="intro-item intro-photo-1">
+    <div class="intro-reveal reveal">
+      <div class="intro-photo" style="transform:rotate(-11.25deg);">
+        <img src="images/intro-photo-1.jpg" alt="" class="intro-photo-img-1">
+      </div>
+    </div>
+  </div>
+  <div class="intro-item intro-photo-2">
+    <div class="intro-reveal reveal reveal-d1">
+      <div class="intro-photo" style="transform:rotate(19.72deg);">
+        <img src="images/intro-photo-2.jpg" alt="" class="intro-photo-img-2">
+      </div>
+    </div>
+  </div>
+  <div class="intro-item intro-card-wrap">
+    <div class="intro-reveal reveal reveal-d2">
+      <div class="intro-card" style="transform:rotate(-12.18deg);">
+        <div class="sec-bg">
+          <div class="sec-bg-color" style="background:#ffffff;"></div>
+          <img src="images/bg-texture.png" alt="" class="sec-bg-texture blend-darken letter-texture-opacity">
+        </div>
+        <p class="intro-card-text">평범한 하루도<br>특별하게 만들어주는 사람을 만났습니다.<br>이제 앞으로 펼쳐질 수많은 날들을<br>함께 채워가려 합니다.<br><br>서로의 가장 든든한 편이 되어줄<br>저희의 소중한 약속의 자리에<br>귀한 걸음으로 함께해 주시면 감사하겠습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 청첩장 문구 -->
 <section id="letter">
   <div class="sec-bg">
     <div class="sec-bg-color" style="background:#ffffff;"></div>
     <img src="images/bg-texture.png" alt="" class="sec-bg-texture blend-darken letter-texture-opacity">
   </div>
-  <div class="letter-content">
-    <img src="images/svg/dear-love.svg" alt="" class="dear-love-img">
-    <img src="images/svg/star.svg" alt="" class="star-sep">
-    <p class="letter-text">평범한 하루도 특별하게 만들어주는 당신과<br>앞으로 펼쳐질 수많은 날들을<br>함께 채워가고 싶습니다.<br><br>함께여서 더 빛나는 봄날,<br>서로의 가장 든든한 편이 되어줄<br>저희의 소중한 약속의 자리에<br>귀한 걸음으로 함께해 주시면 감사하겠습니다.</p>
-  </div>
-  <div class="letter-envelope">
-    <img src="images/letter-envelope.png" alt="" class="letter-envelope-img">
-  </div>
+  <p class="letter-text reveal">평범한 하루도 특별하게 만들어주는 당신과<br>앞으로 펼쳐질 수많은 날들을<br>함께 채워가고 싶습니다.<br><br>함께여서 더 빛나는 봄날,<br>서로의 가장 든든한 편이 되어줄<br>저희의 소중한 약속의 자리에<br>귀한 걸음으로 함께해 주시면 감사하겠습니다.</p>
 </section>
 
 <!-- ④ Parents -->
@@ -63,7 +99,9 @@
     <div class="sec-bg-color" style="background:#131313;"></div>
   </div>
 
-  <!-- Phase 1: childhood photos -->
+  <!-- Phase 1: header + childhood photos.
+       Childhood photos are on hold: SHOW_CHILDHOOD_PHOTOS in script.js (false = hidden).
+       Set it to true to bring back the original two-phase scroll (childhood → adult). -->
   <div class="parents-phase-1">
     <div class="parents-top">
       <div class="bird-wrap bird-2">

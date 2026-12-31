@@ -148,108 +148,118 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 }
 
 /* ===========================
-   ① Cover — animations
+   ① Cover (표지-초반) — Figma 1449:4
    =========================== */
-@keyframes coverZoom {
-  from { transform: scale(1.2); opacity: 0; }
-  to   { transform: scale(1.0); opacity: 0.8; }
-}
-@keyframes penWrite {
-  from { clip-path: inset(-20% 100% -20% -10%); }
-  to   { clip-path: inset(-20% 0%   -20% -10%); }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(22px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
-.cover-photo-img {
-  animation: coverZoom 2s ease-out forwards;
-}
-.cover-to-our-wedding {
-  animation: penWrite 2.2s cubic-bezier(0.6, 0, 0.3, 1) 0.5s both;
-}
-.cover-names-row {
-  animation: fadeInUp 0.75s ease-out 1.9s both;
-}
-.cover-date-info {
-  animation: fadeInUp 0.75s ease-out 2.3s both;
+@keyframes envPhotoRise {
+  from { opacity: 0; transform: translate(-50%, 40px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
 }
 
 #cover {
   position: relative;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 40px 40px 80px;
+  justify-content: center;
+  gap: 64px;
+  padding: 100px 40px;
+  -webkit-font-smoothing: antialiased;
 }
-.cover-photo-bg {
+#cover > *:not(.sec-bg) { position: relative; z-index: 1; }
+.cover-title {
+  width: 318px;
+  height: 57px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 5.5px;
+  animation: fadeInUp 0.9s ease-out 0.2s both;
+}
+.cover-title-img { width: 229px; height: 50px; }
+
+/* Envelope (back flap + photo + translucent front) */
+.cover-envelope {
+  width: 310px;
+  height: 309px;
+  flex-shrink: 0;
+  animation: fadeIn 0.9s ease-out 0.6s both;
+}
+.cover-env-back,
+.cover-env-front,
+.cover-env-photo {
   position: absolute;
-  inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
-.cover-photo-dark {
-  position: absolute;
-  inset: 0;
-  background: #0b0908;
+.cover-env-back { left: 5px; top: 0; width: 300px; height: 309px; }
+.cover-env-front { left: 7px; bottom: 2px; width: 296px; height: 305px; opacity: 0.8; }
+.cover-env-photo {
+  left: 50%;
+  bottom: 2px;
+  width: 202px;
+  height: 296px;
+  border: 3px solid #fdfcf6;
+  transform: translateX(-50%);
+  animation: envPhotoRise 1.1s cubic-bezier(0.22, 0.8, 0.3, 1) 1s both;
 }
-.cover-photo-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  max-width: none;
-  pointer-events: none;
-}
-.cover-content {
-  position: relative;
-  z-index: 1;
+.cover-envelope img { position: absolute; max-width: none; }
+.cover-env-back img  { width: 213.93%; height: 134.21%; left: -5.85%;   top: -15.96%; }
+.cover-env-front img { width: 226.32%; height: 146.4%;  left: -119.78%; top: -27.45%; }
+.cover-env-photo img { width: 142.61%; height: 145.92%; left: -14.88%;  top: -15.04%; }
+
+.cover-info {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-}
-.cover-titles {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #f8f5e8;
-  white-space: nowrap;
+  gap: 26px;
+  color: #fff;
   text-align: center;
-}
-.cover-to-our-wedding {
-  font-family: 'Herr Von Muellerhoff', cursive;
-  font-size: 68px;
-  line-height: normal;
-  text-transform: capitalize;
+  white-space: nowrap;
+  animation: fadeInUp 0.75s ease-out 1.8s both;
 }
 .cover-names-row {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 20px;
-  color: #f8f5e8;
 }
 .cover-name-kr {
   font-family: 'Pretendard', sans-serif;
   font-weight: 500;
-  letter-spacing: -0.4px;
+  letter-spacing: 0.4px;
+}
+.cover-name-and { font-family: 'Beau Rivage', cursive; }
+.cover-date-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cover-date-img { width: 150px; height: 13px; margin: 3px 0 1px; }
+.cover-venue {
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: normal;
 }
 
 /* Music toggle button */
 .music-btn {
-  position: absolute;
+  position: absolute !important;
   top: 20px;
   right: 20px;
-  z-index: 10;
+  z-index: 10 !important;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -274,86 +284,98 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .music-btn:not(.playing) .music-note {
   opacity: 0.5;
 }
-.cover-name-and {
-  font-family: 'Beau Rivage', cursive;
+
+/* ===========================
+   ① Cover 후반 — Figma 1449:18 (tilted photos + letter card)
+   =========================== */
+#intro {
+  position: relative;
+  height: 910px;
+  overflow: hidden;
 }
-.cover-date-info {
+#intro .sec-bg-texture { width: 166.59%; left: -33.29%; }
+.intro-item {
+  position: absolute;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
 }
-.cover-date-img {
-  width: 165px;
-  height: 14px;
-  display: block;
-  flex-shrink: 0;
+.intro-photo-1 {
+  left: calc(50% - 58.07px);
+  bottom: 475.06px;
+  width: 255.853px;
+  height: 329.714px;
+  transform: translateX(-50%);
 }
-.cover-venue-img {
-  width: 120px;
-  height: 17px;
-  display: block;
+.intro-photo-2 {
+  left: calc(50% + 108.07px);
+  bottom: 320.72px;
+  width: 290.027px;
+  height: 346.798px;
+  transform: translateX(-50%);
+}
+.intro-card-wrap {
+  left: calc(50% - 170px);
+  top: 508.22px;
+  width: 340.407px;
+  height: 299.02px;
+}
+.intro-photo {
+  position: relative;
+  width: 202px;
+  height: 296px;
+  border: 6px solid #f1f1eb;
+  box-shadow: 1px 1px 2px 0 rgba(0,0,0,0.15);
+  overflow: hidden;
+  background: #f1f1eb;
+}
+.intro-photo img { position: absolute; max-width: none; }
+.intro-photo-img-1 { width: 114.44%; height: 117.13%; left: -15.09%; top: -0.1%; }
+.intro-photo-img-2 { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.intro-card {
+  position: relative;
+  width: 296px;
+  height: 242px;
+  overflow: hidden;
+  box-shadow: 1px 1px 2px 0 rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.intro-card-text {
+  position: relative;
   flex-shrink: 0;
+  width: 318px;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: -0.26px;
+  color: #2a2420;
+  text-align: center;
 }
 
 /* ===========================
-   ③ Letter — scroll-driven rise (see initLetterRise in script.js)
+   ② 청첩장 문구 — Figma 1449:24
    =========================== */
-
 #letter {
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 130px 36px 220px;
-}
-.letter-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 26px;
-  width: 100%;
-}
-.letter-envelope {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 100%;
-  height: 274px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.letter-envelope-img {
-  position: absolute;
-  width: 103.6%;
-  height: 103.86%;
-  left: -1.8%;
-  top: 23.12%;
-  max-width: none;
-  object-fit: cover;
-}
-.dear-love-img {
-  width: 135.656px;
-  height: 42.938px;
-  flex-shrink: 0;
-}
-.star-sep {
-  width: 22px;
-  height: 25px;
-  flex-shrink: 0;
+  padding: 130px 0;
 }
 .letter-text {
+  position: relative;
+  z-index: 1;
+  width: 318px;
   font-family: 'Pretendard', sans-serif;
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 500;
+  font-size: 14px;
   line-height: 1.6;
   color: #2a2420;
   text-align: center;
-  max-width: 318px;
-  white-space: pre-wrap;
 }
 
 /* ===========================
@@ -405,6 +427,25 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   opacity: 1;
   pointer-events: auto;
 }
+
+/* Childhood photos on hold (SHOW_CHILDHOOD_PHOTOS = false in script.js):
+   header + adult photos + ring shown directly, in normal flow */
+#parents-wrapper.no-childhood { height: auto; }
+.no-childhood #parents {
+  position: relative;
+  height: auto;
+  flex-direction: column;
+  gap: 68px;
+  padding: 130px 30px;
+}
+.no-childhood .parents-phase-1,
+.no-childhood .parents-phase-2 {
+  position: relative;
+  inset: auto;
+  padding: 0;
+}
+.no-childhood .parents-photos { display: none; }
+.no-childhood .parents-phase-2 { opacity: 1; pointer-events: auto; }
 
 /* Phase 1 — scroll reveal per element */
 .parents-top {
@@ -580,7 +621,9 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
    ⑤ Calendar
    =========================== */
 #calendar-sec {
-  background: #fdfcf6;
+  background-color: #fdfcf6;
+  background-image: linear-gradient(90deg, #fdfcf6 50%, #faf9f3 50%);
+  background-size: calc(100% / 12) 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -988,7 +1031,9 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
    ⑧ Last
    =========================== */
 #last {
-  background: #fdfcf6;
+  background-color: #fdfcf6;
+  background-image: linear-gradient(90deg, #fdfcf6 50%, #faf9f3 50%);
+  background-size: calc(100% / 12) 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
