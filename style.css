@@ -317,8 +317,8 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 /* Pin distance for the card → full-screen letter transition */
 #intro-wrap {
   position: relative;
-  height: calc(100vh + 900px);
-  height: calc(100dvh + 900px);
+  height: calc(100vh + 1500px);
+  height: calc(100dvh + 1500px);
 }
 #intro {
   position: sticky;
@@ -399,29 +399,25 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   box-shadow: 1px 1px 2px 0 rgba(0,0,0,0.15);
   transform: translate(0.2px, 202.7px) rotate(-12.18deg);
 }
-.intro-card-text,
 .letter-text {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  /* 초기값 = 카드 상태(13px 카드 문구 크기, 첫 문단이 카드 중앙). script.js 가 스크롤에 맞춰 갱신 */
+  transform: translate(-50%, -50%) translateY(61.6px) scale(0.9286);
   font-family: 'Pretendard', sans-serif;
   font-weight: 500;
+  font-size: 14px;
   line-height: 1.6;
   color: #2a2420;
   text-align: center;
   white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 56px; /* ② 청첩장 문구 — Figma 1449:24 */
 }
-.intro-card-text { font-size: 13px; letter-spacing: -0.26px; }
-/* ② 청첩장 문구 — Figma 1449:24 */
-.letter-text { font-size: 14px; opacity: 0; display: flex; flex-direction: column; gap: 56px; }
 .letter-text p { margin: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .letter-paper, .letter-shadow, .intro-item, .intro-card-text, .letter-text {
-    transition: opacity 0.4s ease;
-  }
-}
+.lt-line { display: block; opacity: 0; will-change: transform, opacity; }
 
 /* ===========================
    ④ Parents — two-phase sticky scroll

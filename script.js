@@ -421,8 +421,9 @@ function initLetterGrow() {
   if (!wrap || !stage) return;
   const paper = stage.querySelector('.letter-paper');
   const shadow = stage.querySelector('.letter-shadow');
-  const cardText = stage.querySelector('.intro-card-text');
   const letterText = stage.querySelector('.letter-text');
+  const p2 = stage.querySelector('.letter-p2');
+  const p2Lines = [...stage.querySelectorAll('.lt-line')];
   const photo1 = stage.querySelector('.intro-photo-1');
   const photo2 = stage.querySelector('.intro-photo-2');
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -439,9 +440,10 @@ function initLetterGrow() {
     const W = stage.clientWidth, H = stage.clientHeight;
     const dist = wrap.offsetHeight - H;
     let p = dist > 0 ? clamp01((window.scrollY - wrap.offsetTop) / dist) : 0;
-    if (reduced) p = p < 0.5 ? 0 : 1;
+    if (reduced) p = p < 0.3 ? 0 : 1; // 줄임 모션: 카드 ↔ 완성 페이지(두 문단 모두)
 
-    const g = smooth(range01(p, 0, 0.85));       // card geometry
+    // 진행도(핀 1500px): 0–0.5 카드 확대 → 0.5–0.6 첫 문단만 → 0.6–0.88 둘째 문단 등장 → 완료
+    const g = smooth(range01(p, 0, 0.5));        // card geometry
     const inv = 1 - g;
     const dx = (CARD_CX - FRAME_W / 2) * inv;     // card center relative to stage center
     const dy = (CARD_CY - FRAME_H / 2) * inv;
@@ -452,14 +454,18 @@ function initLetterGrow() {
     paper.style.transform = tf;
     paper.style.clipPath = `inset(${insetY.toFixed(2)}px ${insetX.toFixed(2)}px)`;
     shadow.style.transform = tf;
-    shadow.style.opacity = (1 - range01(p, 0, 0.2)).toFixed(3);
+    shadow.style.opacity = (1 - range01(p, 0, 0.12)).toFixed(3);
 
-    const out = range01(p, 0.28, 0.48);
-    cardText.style.opacity = (1 - out).toFixed(3);
-    cardText.style.transform = `translate(-50%, -50%) scale(${(1 + 0.12 * smooth(range01(p, 0, 0.6))).toFixed(4)})`;
-    const lin = smooth(range01(p, 0.52, 0.82));
-    letterText.style.opacity = lin.toFixed(3);
-    letterText.style.transform = `translate(-50%, -50%) translateY(${(8 * (1 - lin)).toFixed(2)}px)`;
+    // 첫 문단: 카드(13px) → 페이지(14px), 둘째 문단 자리를 비우며 피그마 위치로 올라감
+    const shift = (p2.offsetHeight + 56) / 2;
+    const scale = 13 / 14 + (1 - 13 / 14) * g;
+    const up = smooth(range01(p, 0.6, 0.8));
+    letterText.style.transform = `translate(-50%, -50%) translateY(${(shift * (1 - up)).toFixed(2)}px) scale(${scale.toFixed(4)})`;
+    p2Lines.forEach((el, i) => {
+      const t = smooth(range01(p, 0.64 + i * 0.07, 0.78 + i * 0.07));
+      el.style.opacity = t.toFixed(3);
+      el.style.transform = `translateY(${(14 * (1 - t)).toFixed(2)}px)`;
+    });
 
     const d = smooth(range01(p, 0, 0.6));
     const fade = (1 - range01(p, 0, 0.5)).toFixed(3);
