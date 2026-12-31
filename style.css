@@ -318,7 +318,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 #intro-wrap {
   position: relative;
   height: calc(100vh + 1000px);
-  height: calc(100dvh + 1000px);
+  height: calc(100svh + 1000px); /* svh: 툴바가 접혀도 바뀌지 않아 아래 섹션이 밀리지 않음 */
 }
 #intro {
   position: sticky;

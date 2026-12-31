@@ -627,7 +627,14 @@ function initParentsSimple(wrapper) {
   layout();
   update();
   window.addEventListener('scroll', req, { passive: true });
-  window.addEventListener('resize', () => { layout(); req(); });
+  // 모바일 툴바가 접히고 펴질 때(높이만 조금 변함)는 다시 계산하지 않음 → 고정 중 섹션이 튀지 않게
+  let lastW = window.innerWidth, lastH = window.innerHeight;
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (w === lastW && Math.abs(h - lastH) < 160) return;
+    lastW = w; lastH = h;
+    layout(); req();
+  });
 }
 
 // ===========================
@@ -689,6 +696,36 @@ function initSeqReveal() {
 }
 
 // ===========================
+// 내 캘린더에 추가 (.ics) — iOS Safari: 캘린더 추가 화면 / Android: 삼성·구글 캘린더로 열기
+// 카카오톡 인앱은 외부 브라우저로, 그 밖의 인앱은 안내만
+// ===========================
+function initCalendarButton() {
+  const btn = document.getElementById('cal-add-btn');
+  if (!btn) return;
+  btn.addEventListener('click', (e) => {
+    const ua = navigator.userAgent || '';
+    const icsUrl = new URL(btn.getAttribute('href'), location.href).href;
+    if (/KAKAOTALK/i.test(ua)) {
+      e.preventDefault();
+      btn.dataset.action = 'kakao-external';
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(icsUrl);
+      return;
+    }
+    if (/Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Whale\/.*inapp/i.test(ua)) {
+      e.preventDefault();
+      btn.dataset.action = 'inapp-notice';
+      const toast = document.getElementById('toast');
+      toast.textContent = 'Safari·Chrome 등 다른 브라우저로 열어 주세요';
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+        toast.textContent = '링크가 복사되었습니다 ✓';
+      }, 2800);
+    }
+  });
+}
+
+// ===========================
 // Init
 // ===========================
 document.addEventListener('DOMContentLoaded', () => {
@@ -697,6 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLetterGrow();
   initKakaoMap();
   initGallery();
+  initCalendarButton();
   // initLetterRise(); // 새 표지(Figma)는 전체 화면으로 보여야 하므로 비활성화
   initParentsScroll();
   initDDay();
