@@ -344,15 +344,15 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   will-change: transform, opacity;
 }
 .intro-photo-1 {
-  left: calc(50% - 58.07px);
-  top: 105.23px;
+  left: calc(50% - 83.07px);
+  top: 104px;
   width: 255.853px;
   height: 329.714px;
   transform: translateX(-50%);
 }
 .intro-photo-2 {
-  left: calc(50% + 108.07px);
-  top: 242.48px;
+  left: calc(50% + 87.01px);
+  top: 245px;
   width: 290.027px;
   height: 346.798px;
   transform: translateX(-50%);
@@ -368,7 +368,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 }
 .intro-photo img { position: absolute; max-width: none; }
 .intro-photo-img-1 { width: 114.44%; height: 117.13%; left: -15.09%; top: -0.1%; }
-.intro-photo-img-2 { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.intro-photo-img-cover { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* Letter paper: a full-viewport layer clipped to the card (296x242, -12.18deg) at
    progress 0 and unclipped/straight at 1. Initial values = progress 0 at a 844px
@@ -414,7 +414,8 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 }
 .intro-card-text { font-size: 13px; letter-spacing: -0.26px; }
 /* ② 청첩장 문구 — Figma 1449:24 */
-.letter-text { font-size: 14px; opacity: 0; }
+.letter-text { font-size: 14px; opacity: 0; display: flex; flex-direction: column; gap: 56px; }
+.letter-text p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .letter-paper, .letter-shadow, .intro-item, .intro-card-text, .letter-text {
