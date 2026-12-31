@@ -207,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231i`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231j`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -366,19 +366,20 @@ function initLetterRise() {
 // open animation once while the page is held still; afterwards scrolling is
 // normal. Returning to the very top closes it again so it can replay.
 function initCoverOpen() {
-  // 표지 시작 인트로 (로드 후 약 1.3s 안에 끝남):
-  // 첫 이미지 decode(최대 0.6s) → 0.15s → 봉투·사진 펼침 0.95–1s → 70% 지점에 이름·날짜 0.4s 페이드
-  // ('Our Wedding Day' 는 처음부터 표시). 스크롤을 막지 않음. 재생 중 스크롤하면 표지는 즉시 최종 상태,
+  // 표지 시작 인트로 (로드 후 약 2s 안에 끝남):
+  // 첫 이미지 decode(최대 0.6s) → 0.06s → 봉투·사진 펼침 0.95–1s → 70% 지점에 이름·날짜 0.4s 페이드
+  // → 0.15s 뒤 'Our Wedding Day' 0.9s 등장(블러·살짝 확대). 스크롤을 막지 않음. 재생 중 스크롤하면 표지는 즉시 최종 상태,
   // 위로 돌아와도 닫히거나 다시 재생되지 않음. 줄임 모션이면 처음부터 완성 상태.
   const cover = document.getElementById('cover');
   if (!cover) return;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PAUSE = 150, PLAY = 950, INFO_AT = 0.7, DECODE_MAX = 600;
+  const PAUSE = 60, PLAY = 950, INFO_AT = 0.7, TITLE_AFTER_INFO = 150, DECODE_MAX = 600;
   let done = false, started = false;
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
   function showInfo() { cover.classList.add('info-in'); }
+  function showTitle() { cover.classList.add('title-in'); }
   function finishNow() { // 재생 전/중 스크롤
     if (done) return;
     done = true;
@@ -387,6 +388,7 @@ function initCoverOpen() {
     requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.remove('cover-instant')));
     window.removeEventListener('scroll', onScroll);
     showInfo();
+    showTitle();
   }
   function onScroll() { if (window.scrollY > 2) finishNow(); }
 
@@ -399,6 +401,7 @@ function initCoverOpen() {
     later(() => {
       cover.classList.add('cover-open');
       later(showInfo, PLAY * INFO_AT);
+      later(showTitle, PLAY * INFO_AT + TITLE_AFTER_INFO);
       later(() => { done = true; window.removeEventListener('scroll', onScroll); }, PLAY + 100);
     }, PAUSE);
   }
