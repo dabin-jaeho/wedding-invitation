@@ -436,7 +436,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 }
 .letter-p1 { opacity: 0; }
 /* 카드 문구 = 손글씨 이미지 — Figma 1449:21: 카드(296x242, = paper 중앙) 안 left 53.2 / top 65.56 / 200.3x114.19
-   (원본 1536x1024 채움을 잉크 영역으로 자른 1263x720 투명 PNG, 카드 기준 약 6x 해상도) */
+   (원본 1536x1024 채움을 잉크 영역으로 잘라 Lanczos로 600x342(3x) 축소 + 알파 감마 0.85 — 피그마와 같은 잉크 농도) */
 .letter-card {
   position: absolute;
   left: 50%;
