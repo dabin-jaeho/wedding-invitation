@@ -5,7 +5,7 @@
 const KAKAO_APP_KEY = 'c4f1dc2ed17fc4de719822217926e339';
 
 // 웨딩시티 신도림 (서울특별시 구로구 새말로 97 신도림테크노마트)
-const VENUE = { name: '웨딩시티 아모르홀', lat: 37.5070, lng: 126.8904 };
+const VENUE = { name: '웨딩시티 아모르홀', lat: 37.50702, lng: 126.89027 }; // 새말로 97 (OSM 지오코딩으로 확인)
 
 try {
   if (window.Kakao && !Kakao.isInitialized()) Kakao.init(KAKAO_APP_KEY);
