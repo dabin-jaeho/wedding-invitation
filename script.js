@@ -200,7 +200,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231b`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231c`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -710,22 +710,27 @@ function initScrollReveal() {
 
 // 마지막 섹션: 요소별 IntersectionObserver, 한 번에 여러 개 보이면 문서 순서대로 120ms 간격
 function initSeqReveal() {
-  const els = [...document.querySelectorAll('.reveal-seq')];
+  // data-reveal-with="<선택자>" 요소는 따로 관찰하지 않고 지정한 요소와 같은 순간·같은 지연으로 등장
+  const followers = [...document.querySelectorAll('.reveal-seq[data-reveal-with]')];
+  const els = [...document.querySelectorAll('.reveal-seq:not([data-reveal-with])')];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced || !('IntersectionObserver' in window)) {
-    els.forEach(el => el.classList.add('visible'));
+    els.concat(followers).forEach(el => el.classList.add('visible'));
     return;
   }
+  const withLeader = (leader) => followers.filter(f => leader.matches(f.dataset.revealWith));
   const obs = new IntersectionObserver((entries) => {
     entries.filter(e => e.isIntersecting)
       .map(e => e.target)
       .sort((a, b) => els.indexOf(a) - els.indexOf(b))
       .forEach((el, i) => {
-        el.style.setProperty('--reveal-delay', (i * 0.12) + 's');
-        el.classList.add('visible');
         obs.unobserve(el);
-        // 등장 후 지연값 제거 (하트 클릭 등 이후 transition 에 영향 없게)
-        setTimeout(() => el.style.removeProperty('--reveal-delay'), 600 + i * 120 + 50);
+        [el, ...withLeader(el)].forEach(t => {
+          t.style.setProperty('--reveal-delay', (i * 0.12) + 's');
+          t.classList.add('visible');
+          // 등장 후 지연값 제거 (하트 클릭 등 이후 transition 에 영향 없게)
+          setTimeout(() => t.style.removeProperty('--reveal-delay'), 600 + i * 120 + 50);
+        });
       });
   }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
   els.forEach(el => obs.observe(el));
