@@ -423,7 +423,6 @@ function initLetterGrow() {
   const shadow = stage.querySelector('.letter-shadow');
   const letterText = stage.querySelector('.letter-text');
   const p2 = stage.querySelector('.letter-p2');
-  const p2Lines = [...stage.querySelectorAll('.lt-line')];
   const photo1 = stage.querySelector('.intro-photo-1');
   const photo2 = stage.querySelector('.intro-photo-2');
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -442,8 +441,8 @@ function initLetterGrow() {
     let p = dist > 0 ? clamp01((window.scrollY - wrap.offsetTop) / dist) : 0;
     if (reduced) p = p < 0.3 ? 0 : 1; // 줄임 모션: 카드 ↔ 완성 페이지(두 문단 모두)
 
-    // 진행도(핀 1500px): 0–0.5 카드 확대 → 0.5–0.6 첫 문단만 → 0.6–0.88 둘째 문단 등장 → 완료
-    const g = smooth(range01(p, 0, 0.5));        // card geometry
+    // 진행도(핀 1000px): 0–0.75 카드 확대(스크럽) → 첫 문단만 → p≥0.85 에서 둘째 문단 단계(시간 기반 0.6s)
+    const g = smooth(range01(p, 0, 0.75));        // card geometry
     const inv = 1 - g;
     const dx = (CARD_CX - FRAME_W / 2) * inv;     // card center relative to stage center
     const dy = (CARD_CY - FRAME_H / 2) * inv;
@@ -456,16 +455,13 @@ function initLetterGrow() {
     shadow.style.transform = tf;
     shadow.style.opacity = (1 - range01(p, 0, 0.12)).toFixed(3);
 
-    // 첫 문단: 카드(13px) → 페이지(14px), 둘째 문단 자리를 비우며 피그마 위치로 올라감
-    const shift = (p2.offsetHeight + 56) / 2;
+    // 첫 문단: 카드(13px) → 페이지(14px) 크기만 스크럽
     const scale = 13 / 14 + (1 - 13 / 14) * g;
-    const up = smooth(range01(p, 0.6, 0.8));
-    letterText.style.transform = `translate(-50%, -50%) translateY(${(shift * (1 - up)).toFixed(2)}px) scale(${scale.toFixed(4)})`;
-    p2Lines.forEach((el, i) => {
-      const t = smooth(range01(p, 0.64 + i * 0.07, 0.78 + i * 0.07));
-      el.style.opacity = t.toFixed(3);
-      el.style.transform = `translateY(${(14 * (1 - t)).toFixed(2)}px)`;
-    });
+    letterText.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+    // 둘째 문단 단계: 첫 문단이 피그마 위치로 올라가고 3줄이 함께 올라옴 (CSS transition, 위로 가면 역순)
+    const stepOn = p >= 0.85;
+    letterText.classList.toggle('step-on', stepOn);
+    letterText.style.translate = stepOn ? '0 0' : `0 ${((p2.offsetHeight + 56) / 2).toFixed(1)}px`;
 
     const d = smooth(range01(p, 0, 0.6));
     const fade = (1 - range01(p, 0, 0.5)).toFixed(3);

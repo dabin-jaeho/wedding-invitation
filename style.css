@@ -317,8 +317,8 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 /* Pin distance for the card → full-screen letter transition */
 #intro-wrap {
   position: relative;
-  height: calc(100vh + 1500px);
-  height: calc(100dvh + 1500px);
+  height: calc(100vh + 1000px);
+  height: calc(100dvh + 1000px);
 }
 #intro {
   position: sticky;
@@ -404,7 +404,9 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   left: 50%;
   top: 50%;
   /* 초기값 = 카드 상태(13px 카드 문구 크기, 첫 문단이 카드 중앙). script.js 가 스크롤에 맞춰 갱신 */
-  transform: translate(-50%, -50%) translateY(61.6px) scale(0.9286);
+  transform: translate(-50%, -50%) scale(0.9286);
+  translate: 0 61.6px; /* 첫 문단이 가운데 오도록. 둘째 문단 단계에서 0 으로 (시간 기반) */
+  transition: translate 0.6s ease-out;
   font-family: 'Pretendard', sans-serif;
   font-weight: 500;
   font-size: 14px;
@@ -417,7 +419,18 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   gap: 56px; /* ② 청첩장 문구 — Figma 1449:24 */
 }
 .letter-text p { margin: 0; }
-.lt-line { display: block; opacity: 0; will-change: transform, opacity; }
+.lt-line {
+  display: block;
+  opacity: 0;
+  translate: 0 14px;
+  transition: opacity 0.6s ease-out, translate 0.6s ease-out;
+}
+.lt-line:nth-child(2) { transition-delay: 0.1s; }
+.lt-line:nth-child(3) { transition-delay: 0.2s; }
+.letter-text.step-on .lt-line { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .letter-text, .lt-line { transition: none; }
+}
 
 /* ===========================
    ④ Parents — two-phase sticky scroll
@@ -500,13 +513,17 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 }
 .pin-steps .adult-col.visible,
 .pin-steps .adult-heart.visible { opacity: 1; translate: 0 0; }
-/* 반지: 제자리에서 페이드인 (+아주 약한 scale) */
-.pin-steps .ring-img {
-  opacity: 0;
-  transform: rotate(21.66deg) scale(0.96);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+/* 반지: 단계 도달 시 한 번 재생 — 살짝 올라오며 기울었다가(오버슈트) 제자리로. 위로 가면 페이드아웃 */
+.pin-steps .ring-wrap { opacity: 0; transition: opacity 0.45s ease-out; }
+.pin-steps .ring-wrap.step-on { opacity: 1; }
+.pin-steps .ring-img { opacity: 1; transform: rotate(21.66deg); }
+.pin-steps .ring-wrap.step-on .ring-img { animation: ringTilt 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes ringTilt {
+  0%   { transform: translateY(28px) rotate(0deg); }
+  55%  { transform: translateY(0) rotate(28deg); }
+  80%  { transform: translateY(0) rotate(19.5deg); }
+  100% { transform: translateY(0) rotate(21.66deg); }
 }
-.pin-steps .ring-wrap.step-on .ring-img { opacity: 1; transform: rotate(21.66deg) scale(1); }
 /* 혼주 두 줄: 함께 올라옴, 둘째 줄 0.12s 시차 */
 .pin-steps .parents-lines p {
   opacity: 0;
