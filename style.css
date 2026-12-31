@@ -901,6 +901,31 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   width: 100%;
   flex-shrink: 0;
 }
+.map-placeholder { position: relative; overflow: hidden; }
+.kakao-map { position: absolute; inset: 0; }
+/* Transparent cover: page scroll passes over the map; tap unlocks map gestures */
+.map-activate {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.map-ready .map-activate { display: flex; }
+.map-active .map-activate { display: none; }
+.map-activate-hint {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(42, 36, 32, 0.72);
+  padding: 5px 10px;
+  border-radius: 100px;
+}
 .map-block {
   display: flex;
   flex-direction: column;

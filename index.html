@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>허재호 ♡ 이다빈</title>
-  <meta property="og:title" content="허재호🤍이다빈, 결혼합니다.">
-  <meta property="og:description" content="2027년 4월 11일 일요일 오전 11시">
-  <meta property="og:image" content="images/cover-photo.png">
+  <meta name="description" content="2027. 4. 11 (일) 오전 11시 · 웨딩시티 아모르홀 8F">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="허재호 ♥ 이다빈 결혼합니다">
+  <meta property="og:description" content="2027. 4. 11 (일) 오전 11시 · 웨딩시티 아모르홀 8F">
+  <meta property="og:image" content="https://dabin-jaeho.github.io/wedding-invitation/images/cover-couple.jpg">
+  <meta property="og:image:width" content="933">
+  <meta property="og:image:height" content="1400">
+  <meta property="og:url" content="https://dabin-jaeho.github.io/wedding-invitation/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Herr+Von+Muellerhoff&family=Beau+Rivage&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
@@ -282,7 +287,12 @@
         </div>
       </div>
       <div class="map-block">
-      <div class="map-placeholder"></div>
+      <div class="map-placeholder" id="kakao-map-wrap">
+        <div class="kakao-map" id="kakao-map"></div>
+        <button type="button" class="map-activate" id="map-activate" aria-label="지도 움직이기">
+          <span class="map-activate-hint">탭하면 지도를 움직일 수 있어요</span>
+        </button>
+      </div>
       <div class="map-btns">
         <a href="https://naver.me/5pNERn5Z" target="_blank" class="map-btn">
           <img src="images/svg/naver.svg" alt="" class="map-btn-icon">
@@ -403,8 +413,11 @@
 <div id="toast" class="toast">링크가 복사되었습니다 ✓</div>
 <audio id="bg-music" src="audio/wedding-song.mp3" loop preload="auto"></audio>
 
-<!-- Kakao SDK: developers.kakao.com에서 JavaScript 앱 키를 발급받아 script.js의 KAKAO_APP_KEY에 입력하세요 -->
-<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
+<!-- Kakao JS SDK (KakaoTalk share). App key: KAKAO_APP_KEY in script.js.
+     Kakao Map SDK is loaded on demand by initKakaoMap() in script.js. -->
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"
+  integrity="sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka"
+  crossorigin="anonymous"></script>
 <script src="script.js"></script>
 </body>
 </html>

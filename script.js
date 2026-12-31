@@ -1,12 +1,16 @@
 // ===========================
 // Kakao SDK Init
 // ===========================
-// 1. developers.kakao.com 에서 앱 생성
-// 2. JavaScript 키를 아래 KAKAO_APP_KEY에 붙여넣기
-const KAKAO_APP_KEY = 'YOUR_KAKAO_JS_KEY';
+// JavaScript 키 (공개 클라이언트 키, developers.kakao.com 에 등록된 도메인에서만 동작)
+const KAKAO_APP_KEY = 'c4f1dc2ed17fc4de719822217926e339';
 
-if (window.Kakao && !Kakao.isInitialized() && KAKAO_APP_KEY !== 'YOUR_KAKAO_JS_KEY') {
-  Kakao.init(KAKAO_APP_KEY);
+// 웨딩시티 신도림 (서울특별시 구로구 새말로 97 신도림테크노마트)
+const VENUE = { name: '웨딩시티 아모르홀', lat: 37.5070, lng: 126.8904 };
+
+try {
+  if (window.Kakao && !Kakao.isInitialized()) Kakao.init(KAKAO_APP_KEY);
+} catch (e) {
+  console.warn('[kakao] init failed', e);
 }
 
 // ===========================
@@ -61,31 +65,84 @@ function showToast() {
 // Kakao Share
 // ===========================
 function kakaoShare() {
-  if (!window.Kakao || KAKAO_APP_KEY === 'YOUR_KAKAO_JS_KEY') {
-    // Kakao 키 미설정 시 링크 복사로 대체
+  const pageUrl = location.origin + location.pathname;
+  const imageUrl = new URL('images/cover-couple.jpg', pageUrl).href;
+  try {
+    if (!window.Kakao || !Kakao.isInitialized()) throw new Error('Kakao SDK not ready');
+    Kakao.Share.sendDefault({
+      objectType: 'feed',
+      content: {
+        title: '허재호 ♥ 이다빈 결혼합니다',
+        description: '2027. 4. 11 (일) 오전 11시 · 웨딩시티 아모르홀 8F',
+        imageUrl,
+        imageWidth: 933,
+        imageHeight: 1400,
+        link: { mobileWebUrl: pageUrl, webUrl: pageUrl },
+      },
+      buttons: [{
+        title: '청첩장 보기',
+        link: { mobileWebUrl: pageUrl, webUrl: pageUrl },
+      }],
+    });
+  } catch (e) {
+    // SDK 로드/도메인 문제 시 링크 복사로 대체
+    console.warn('[kakao] share failed, copying link instead', e);
     copyLink();
-    return;
   }
-  if (!Kakao.isInitialized()) Kakao.init(KAKAO_APP_KEY);
-  Kakao.Share.sendDefault({
-    objectType: 'feed',
-    content: {
-      title: '허재호 🤍 이다빈, 결혼합니다.',
-      description: '2027년 4월 11일 (일) 오전 11시 · 웨딩시티 아모르홀 8층',
-      imageUrl: 'https://leedabin993-crypto.github.io/wedding-invitation/images/cover-photo.png',
-      link: {
-        mobileWebUrl: 'https://leedabin993-crypto.github.io/wedding-invitation',
-        webUrl: 'https://leedabin993-crypto.github.io/wedding-invitation',
-      },
-    },
-    buttons: [{
-      title: '청첩장 보기',
-      link: {
-        mobileWebUrl: 'https://leedabin993-crypto.github.io/wedding-invitation',
-        webUrl: 'https://leedabin993-crypto.github.io/wedding-invitation',
-      },
-    }],
-  });
+}
+
+// ===========================
+// Kakao Map
+// ===========================
+// Static, non-draggable map so page scroll is never trapped; tapping the map
+// unlocks drag/zoom. If the SDK can't load (e.g. unregistered domain) the grey
+// placeholder simply stays.
+function initKakaoMap() {
+  const wrap = document.getElementById('kakao-map-wrap');
+  const el = document.getElementById('kakao-map');
+  const activate = document.getElementById('map-activate');
+  if (!wrap || !el) return;
+
+  let started = false;
+  function load() {
+    if (started) return;
+    started = true;
+    const s = document.createElement('script');
+    s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KAKAO_APP_KEY + '&autoload=false';
+    s.async = true;
+    s.onerror = () => console.warn('[kakao] map SDK failed to load');
+    s.onload = () => {
+      try {
+        if (!window.kakao || !kakao.maps || !kakao.maps.load) throw new Error('kakao.maps missing');
+        kakao.maps.load(() => {
+          try {
+            const pos = new kakao.maps.LatLng(VENUE.lat, VENUE.lng);
+            const map = new kakao.maps.Map(el, { center: pos, level: 3, draggable: false, scrollwheel: false, disableDoubleClickZoom: true });
+            map.setZoomable(false);
+            new kakao.maps.Marker({ position: pos, map });
+            wrap.classList.add('map-ready');
+            activate.addEventListener('click', () => {
+              map.setDraggable(true);
+              map.setZoomable(true);
+              wrap.classList.add('map-active');
+            });
+            window.addEventListener('resize', () => { map.relayout(); map.setCenter(pos); });
+          } catch (e) { console.warn('[kakao] map init failed', e); }
+        });
+      } catch (e) { console.warn('[kakao] map unavailable', e); }
+    };
+    document.head.appendChild(s);
+  }
+
+  // Load the map SDK only when the section gets close to the viewport.
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(wrap);
+  } else {
+    load();
+  }
 }
 
 // ===========================
@@ -477,6 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeart();
   initCoverOpen();
   initLetterGrow();
+  initKakaoMap();
   // initLetterRise(); // 새 표지(Figma)는 전체 화면으로 보여야 하므로 비활성화
   initParentsScroll();
   initDDay();
