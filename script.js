@@ -207,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231e`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231f`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -366,82 +366,41 @@ function initLetterRise() {
 // open animation once while the page is held still; afterwards scrolling is
 // normal. Returning to the very top closes it again so it can replay.
 function initCoverOpen() {
+  // 표지 시작 인트로: 페이지가 열리면 이미지 디코드 → 0.4s 쉼 → 봉투·사진이 자동으로 펼쳐짐(1.4–1.5s).
+  // 스크롤을 막지 않음. 재생 전/중에 스크롤하면 즉시 최종 상태로. 위로 돌아와도 닫히지 않음.
   const cover = document.getElementById('cover');
   if (!cover) return;
-  const DURATION = 650;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let open = false;
-  let lockedUntil = 0;
-  let touchY = null;
-  let maxSinceOpen = 0;
-  let listenersReady = false;
+  const PAUSE = 300, PLAY = 1550;
+  let done = false, startTimer = 0, endTimer = 0;
 
-  const atTop = () => window.scrollY <= 2;
-  const locked = () => Date.now() < lockedUntil;
+  function finishNow() {
+    if (done) return;
+    done = true;
+    clearTimeout(startTimer); clearTimeout(endTimer);
+    cover.classList.add('cover-instant', 'cover-open');
+    requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.remove('cover-instant')));
+    window.removeEventListener('scroll', onScroll);
+  }
+  function onScroll() { if (window.scrollY > 2) finishNow(); }
 
-  function setOpen(v) {
-    open = v;
-    maxSinceOpen = 0;
-    cover.classList.toggle('cover-open', v);
-    if (listenersReady && !reduced) { if (v) unhookSoon(); else hook(); }
-  }
-  // Returns true if this gesture should be swallowed (animation starts or is playing).
-  function tryOpen() {
-    if (locked()) return true;
-    if (open || !atTop()) return false;
-    setOpen(true);
-    lockedUntil = reduced ? 0 : Date.now() + DURATION;
-    return !reduced;
-  }
+  if (reduced || window.scrollY > 2) { finishNow(); return; }
+  window.addEventListener('scroll', onScroll, { passive: true });
 
-  // 비수동(passive:false) 리스너는 표지가 닫혀 있거나 펼침 애니메이션 중일 때만 붙임.
-  // 항상 붙어 있으면 모바일 브라우저가 매 터치 스크롤마다 JS 응답을 기다려 전 구간 스크롤이 무거워짐.
-  const onWheel = (e) => { if (e.deltaY > 0 ? tryOpen() : locked()) e.preventDefault(); };
-  const onTouchStart = (e) => { touchY = e.touches[0].clientY; };
-  const onTouchMove = (e) => {
-    if (touchY === null) return;
-    const dy = touchY - e.touches[0].clientY; // > 0 = swipe up (scroll down)
-    if (locked()) { e.preventDefault(); return; }
-    if (dy > 0 && tryOpen()) e.preventDefault();
-  };
-  const onTouchEnd = () => { touchY = null; };
-  let hooked = false, unhookTimer = 0;
-  function hook() {
-    clearTimeout(unhookTimer);
-    if (hooked) return;
-    hooked = true;
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: false });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-  }
-  function unhookSoon() {
-    clearTimeout(unhookTimer);
-    unhookTimer = setTimeout(() => {
-      if (!open || locked()) return;
-      hooked = false;
-      window.removeEventListener('wheel', onWheel, { passive: false });
-      window.removeEventListener('touchstart', onTouchStart, { passive: true });
-      window.removeEventListener('touchmove', onTouchMove, { passive: false });
-      window.removeEventListener('touchend', onTouchEnd, { passive: true });
-    }, DURATION + 50);
-  }
-  listenersReady = true;
-  if (!reduced) hook();
-  if (reduced || !atTop()) setOpen(true);
-
-  window.addEventListener('keydown', (e) => {
-    const keys = ['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'];
-    if (!keys.includes(e.key) || e.target.closest('input, textarea')) return;
-    if (tryOpen()) e.preventDefault();
+  const imgs = [...cover.querySelectorAll('.cover-envelope img')];
+  const decoded = imgs.map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}));
+  // 봉투 페이드인(CSS fadeIn)이 끝난 뒤에 펼침 시작
+  const fadeIn = (cover.querySelector('.cover-envelope').getAnimations?.() || []).map((a) => a.finished.catch(() => {}));
+  const ready = Promise.all([...decoded, ...fadeIn]);
+  const timeout = new Promise((r) => setTimeout(r, 3000)); // 느린 네트워크에서도 너무 오래 기다리지 않음
+  Promise.race([ready, timeout]).then(() => {
+    if (done) return;
+    startTimer = setTimeout(() => {
+      if (done) return;
+      cover.classList.add('cover-open');
+      endTimer = setTimeout(() => { done = true; window.removeEventListener('scroll', onScroll); }, PLAY + 50);
+    }, PAUSE);
   });
-
-  window.addEventListener('scroll', () => {
-    maxSinceOpen = Math.max(maxSinceOpen, window.scrollY);
-    if (!atTop() && !open) setOpen(true);           // e.g. scrollbar drag, anchor jump
-    // close only after the user actually scrolled away and came back (ignores iOS bounce)
-    else if (atTop() && open && maxSinceOpen > 40 && !locked() && !reduced) setOpen(false);
-  }, { passive: true });
 }
 
 // ===========================

@@ -203,7 +203,7 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   width: 310px;
   height: 309px;
   flex-shrink: 0;
-  animation: fadeIn 0.9s ease-out 0.6s both;
+  animation: fadeIn 0.6s ease-out 0.2s both; /* 끝나면(0.8s) 0.3s 쉬고 자동 펼침 */
 }
 .cover-env-back,
 .cover-env-front,
@@ -226,9 +226,12 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .cover-env-back,
 .cover-env-front,
 .cover-env-photo {
-  transition: transform 0.6s cubic-bezier(0.22, 1.18, 0.36, 1);
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1); /* 시작 인트로: 자동 재생 ease-out */
 }
-.cover-env-photo { transition-duration: 0.65s; }
+.cover-env-photo { transition-duration: 1.5s; }
+#cover.cover-instant .cover-env-back,
+#cover.cover-instant .cover-env-front,
+#cover.cover-instant .cover-env-photo { transition: none; }
 #cover.cover-open .cover-env-back,
 #cover.cover-open .cover-env-front {
   transform: translateY(12px) rotate(6.17deg);
