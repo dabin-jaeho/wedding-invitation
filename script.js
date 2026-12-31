@@ -191,15 +191,16 @@ function handleHeartClick(e) {
   el.textContent = next;
   localStorage.setItem('wedding_heart_count', next);
 
-  el.style.transform = 'scale(1.4)';
-  setTimeout(() => { el.style.transform = ''; }, 300);
+  // transform 을 덮어쓰면 가운데 정렬(translateX(-50%))이 풀려 숫자가 옆으로 튐 → scale 속성만 사용
+  el.style.scale = '1.4';
+  setTimeout(() => { el.style.scale = ''; }, 300);
 }
 
 // ===========================
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231a`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231b`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -366,6 +367,7 @@ function initCoverOpen() {
   let lockedUntil = 0;
   let touchY = null;
   let maxSinceOpen = 0;
+  let listenersReady = false;
 
   const atTop = () => window.scrollY <= 2;
   const locked = () => Date.now() < lockedUntil;
@@ -374,6 +376,7 @@ function initCoverOpen() {
     open = v;
     maxSinceOpen = 0;
     cover.classList.toggle('cover-open', v);
+    if (listenersReady && !reduced) { if (v) unhookSoon(); else hook(); }
   }
   // Returns true if this gesture should be swallowed (animation starts or is playing).
   function tryOpen() {
@@ -384,22 +387,41 @@ function initCoverOpen() {
     return !reduced;
   }
 
-  if (reduced || !atTop()) setOpen(true);
-
-  window.addEventListener('wheel', (e) => {
-    if (e.deltaY > 0 ? tryOpen() : locked()) e.preventDefault();
-  }, { passive: false });
-
-  window.addEventListener('touchstart', (e) => {
-    touchY = e.touches[0].clientY;
-  }, { passive: true });
-  window.addEventListener('touchmove', (e) => {
+  // 비수동(passive:false) 리스너는 표지가 닫혀 있거나 펼침 애니메이션 중일 때만 붙임.
+  // 항상 붙어 있으면 모바일 브라우저가 매 터치 스크롤마다 JS 응답을 기다려 전 구간 스크롤이 무거워짐.
+  const onWheel = (e) => { if (e.deltaY > 0 ? tryOpen() : locked()) e.preventDefault(); };
+  const onTouchStart = (e) => { touchY = e.touches[0].clientY; };
+  const onTouchMove = (e) => {
     if (touchY === null) return;
     const dy = touchY - e.touches[0].clientY; // > 0 = swipe up (scroll down)
     if (locked()) { e.preventDefault(); return; }
     if (dy > 0 && tryOpen()) e.preventDefault();
-  }, { passive: false });
-  window.addEventListener('touchend', () => { touchY = null; }, { passive: true });
+  };
+  const onTouchEnd = () => { touchY = null; };
+  let hooked = false, unhookTimer = 0;
+  function hook() {
+    clearTimeout(unhookTimer);
+    if (hooked) return;
+    hooked = true;
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+  }
+  function unhookSoon() {
+    clearTimeout(unhookTimer);
+    unhookTimer = setTimeout(() => {
+      if (!open || locked()) return;
+      hooked = false;
+      window.removeEventListener('wheel', onWheel, { passive: false });
+      window.removeEventListener('touchstart', onTouchStart, { passive: true });
+      window.removeEventListener('touchmove', onTouchMove, { passive: false });
+      window.removeEventListener('touchend', onTouchEnd, { passive: true });
+    }, DURATION + 50);
+  }
+  listenersReady = true;
+  if (!reduced) hook();
+  if (reduced || !atTop()) setOpen(true);
 
   window.addEventListener('keydown', (e) => {
     const keys = ['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'];
@@ -439,9 +461,8 @@ function initLetterGrow() {
   let ticking = false;
   function update() {
     ticking = false;
-    const W = stage.clientWidth, H = stage.clientHeight;
-    const dist = wrap.offsetHeight - H;
-    let p = dist > 0 ? clamp01((window.scrollY - wrap.offsetTop) / dist) : 0;
+    const { W, H, dist, top } = geo; // 레이아웃 값은 resize 때만 읽음 (스크롤 프레임마다 강제 레이아웃 방지)
+    let p = dist > 0 ? clamp01((window.scrollY - top) / dist) : 0;
     if (reduced) p = p < 0.3 ? 0 : 1; // 줄임 모션: 카드 ↔ 완성 페이지(두 문단 모두)
 
     // 진행도(핀 1000px): 0–0.75 카드 확대(스크럽) → 첫 문단만 → p≥0.85 에서 둘째 문단 단계(시간 기반 0.6s)
@@ -464,7 +485,7 @@ function initLetterGrow() {
     // 둘째 문단 단계: 첫 문단이 피그마 위치로 올라가고 3줄이 함께 올라옴 (CSS transition, 위로 가면 역순)
     const stepOn = p >= 0.85;
     letterText.classList.toggle('step-on', stepOn);
-    letterText.style.translate = stepOn ? '0 0' : `0 ${((p2.offsetHeight + 56) / 2).toFixed(1)}px`;
+    letterText.style.translate = stepOn ? '0 0' : `0 ${geo.shift.toFixed(1)}px`;
 
     const d = smooth(range01(p, 0, 0.6));
     const fade = (1 - range01(p, 0, 0.5)).toFixed(3);
@@ -473,9 +494,19 @@ function initLetterGrow() {
     photo1.style.opacity = fade;
     photo2.style.opacity = fade;
   }
+  const geo = { W: 0, H: 0, dist: 0, top: 0, shift: 0 };
+  function measure() {
+    geo.W = stage.clientWidth; geo.H = stage.clientHeight;
+    geo.dist = wrap.offsetHeight - geo.H;
+    geo.top = wrap.getBoundingClientRect().top + window.scrollY;
+    geo.shift = (p2.offsetHeight + 56) / 2;
+  }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', req, { passive: true });
-  window.addEventListener('resize', req);
+  window.addEventListener('resize', () => { measure(); req(); });
+  window.addEventListener('load', () => { measure(); req(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); req(); });
+  measure();
   update();
 }
 
@@ -591,18 +622,19 @@ function initParentsSimple(wrapper) {
   wrapper.classList.add('pin-steps');
   const PIN = 480; // 고정 거리: 스크롤 한 번 → 반지, 한 번 더 → 혼주 두 줄
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  let stickyTop = 0, ticking = false, brideTimer = 0;
+  let stickyTop = 0, wrapTop = 0, ticking = false, brideTimer = 0;
 
   function layout() {
     const secH = sec.offsetHeight;
     stickyTop = Math.round((window.innerHeight - secH) / 2); // 내용이 화면 가운데 오도록
     sec.style.top = stickyTop + 'px';
     wrapper.style.height = (secH + PIN) + 'px';
+    wrapTop = wrapper.getBoundingClientRect().top + window.scrollY;
   }
 
   function update() {
     ticking = false;
-    const p = clamp01((stickyTop - wrapper.getBoundingClientRect().top) / PIN);
+    const p = clamp01((window.scrollY - (wrapTop - stickyTop)) / PIN);
     // 단계 도달 시 클래스만 토글 → CSS 시간 기반 트랜지션(0.6s)으로 한 번에 재생, 위로 가면 역순
     ringWrap.classList.toggle('step-on', p >= 0.12);
     linesWrap.classList.toggle('step-on', p >= 0.6);
@@ -629,6 +661,7 @@ function initParentsSimple(wrapper) {
 
   layout();
   update();
+  window.addEventListener('load', () => { layout(); req(); });
   window.addEventListener('scroll', req, { passive: true });
   // 모바일 툴바가 접히고 펴질 때(높이만 조금 변함)는 다시 계산하지 않음 → 고정 중 섹션이 튀지 않게
   let lastW = window.innerWidth, lastH = window.innerHeight;
@@ -671,7 +704,7 @@ function initScrollReveal() {
         obs.unobserve(e.target);
       }
     });
-  }, { threshold: 0.1 });
+  }, { threshold: 0, rootMargin: '0px 0px 10% 0px' }); // 화면에 들어오기 직전에 시작 → 빈 화면 지나치는 느낌 줄임
   els.forEach(el => obs.observe(el));
 }
 
@@ -705,25 +738,65 @@ function initSeqReveal() {
 function initCalendarButton() {
   const btn = document.getElementById('cal-add-btn');
   if (!btn) return;
+  const ua = navigator.userAgent || '';
+  const isKakao = /KAKAOTALK/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  const isOtherInApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Whale\/.*inapp/i.test(ua);
+  const icsUrl = () => new URL(btn.getAttribute('href'), location.href).href;
+
+  function toast(msg, ms) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => {
+      t.classList.remove('show');
+      t.textContent = '링크가 복사되었습니다 ✓';
+    }, ms);
+  }
+  const androidHint = () => toast('다운로드한 파일을 눌러 캘린더에 추가해 주세요', 3200);
+
+  // 카톡에서 넘어온 경우(?addcal=1): 바로 일정 추가 화면을 띄우고, 막히면 버튼을 강조
+  const params = new URLSearchParams(location.search);
+  if (params.get('addcal') === '1' && !isKakao) {
+    params.delete('addcal');
+    const q = params.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    // 다른 섹션들의 높이 계산(pin 등)이 끝난 다음 버튼을 화면 가운데로
+    const focusBtn = () => btn.scrollIntoView({ block: 'center' });
+    requestAnimationFrame(() => requestAnimationFrame(focusBtn));
+    window.addEventListener('load', focusBtn, { once: true });
+    btn.classList.add('cal-pulse');
+    setTimeout(() => btn.classList.remove('cal-pulse'), 6000);
+    btn.dataset.action = 'auto-ics';
+    setTimeout(() => {
+      location.href = icsUrl(); // iOS Safari: 일정 1건 추가 시트 / Android: 파일 열기·다운로드
+      if (isAndroid) androidHint();
+    }, 400);
+  }
+
   btn.addEventListener('click', (e) => {
-    const ua = navigator.userAgent || '';
-    const icsUrl = new URL(btn.getAttribute('href'), location.href).href;
-    if (/KAKAOTALK/i.test(ua)) {
+    if (isKakao) {
+      // .ics 주소를 바로 넘기면 iOS 가 '캘린더 구독' 으로 처리함 → 페이지를 외부 브라우저로 열고
+      // 그쪽에서 ?addcal=1 을 보고 .ics 를 자동으로 열어 한 번 탭으로 끝나게 함
       e.preventDefault();
       btn.dataset.action = 'kakao-external';
-      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(icsUrl);
+      toast(isAndroid ? '크롬에서 캘린더를 열게요' : '사파리에서 캘린더를 열게요', 1500);
+      const pageUrl = location.origin + location.pathname + '?addcal=1#calendar-sec';
+      setTimeout(() => {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(pageUrl);
+      }, 900);
       return;
     }
-    if (/Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Whale\/.*inapp/i.test(ua)) {
+    if (isOtherInApp) {
       e.preventDefault();
       btn.dataset.action = 'inapp-notice';
-      const toast = document.getElementById('toast');
-      toast.textContent = 'Safari·Chrome 등 다른 브라우저로 열어 주세요';
-      toast.classList.add('show');
-      setTimeout(() => {
-        toast.classList.remove('show');
-        toast.textContent = '링크가 복사되었습니다 ✓';
-      }, 2800);
+      toast('Safari·Chrome 등 다른 브라우저로 열어 주세요', 2800);
+      return;
+    }
+    if (isAndroid) {
+      btn.dataset.action = 'android-download';
+      androidHint();
     }
   });
 }
