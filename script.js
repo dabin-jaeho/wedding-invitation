@@ -207,7 +207,7 @@ function handleHeartClick(e) {
 // Photo Book Slider
 // ===========================
 // 순서 = Figma '갤러리 이미지' 프레임 왼쪽→오른쪽 (2-1011, 2-413, 2-357, 5-104, 2-89, 2-893, 5-392, 2-649)
-const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231n`);
+const galleryPhotos = [6, 3, 2, 4, 1, 5, 7, 8].map(n => `images/gallery/g${n}.jpg?v=20261231o`);
 
 // 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
 function initGallery() {
@@ -600,9 +600,9 @@ function initParentsSimple(wrapper) {
   }
 
   wrapper.classList.add('pin-steps');
-  const PIN = 480; // 고정 거리: 스크롤 한 번 → 반지, 한 번 더 → 혼주 두 줄
+  const PIN = 320; // 고정 거리: 스크롤 한 단계 → 반지 (혼주 줄·사진은 진입 시 자동 순차)
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  let stickyTop = 0, wrapTop = 0, ticking = false, brideTimer = 0;
+  let stickyTop = 0, wrapTop = 0, ticking = false, groomTimer = 0, brideTimer = 0;
 
   function layout() {
     const secH = sec.offsetHeight;
@@ -615,25 +615,27 @@ function initParentsSimple(wrapper) {
   function update() {
     ticking = false;
     const p = clamp01((window.scrollY - (wrapTop - stickyTop)) / PIN);
-    // 단계 도달 시 클래스만 토글 → CSS 시간 기반 트랜지션(0.6s)으로 한 번에 재생, 위로 가면 역순
-    ringWrap.classList.toggle('step-on', p >= 0.12);
-    linesWrap.classList.toggle('step-on', p >= 0.6);
+    // 단계 도달 시 클래스만 토글 → CSS 시간 기반 애니메이션으로 재생, 위로 가면 사라짐
+    ringWrap.classList.toggle('step-on', p >= 0.25);
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
 
-  // ①② 섹션에 들어오면 자동 시차로, 위로 벗어나면 다시 숨김
+  // 위→아래 순서(Figma 1449:27): ① 혼주 두 줄 함께(0.6s, 둘째 줄 0.12s) → 0.45s 뒤 ② 허재호 사진+이름 → 0.5s 뒤 이다빈(+하트)
+  // ③ 반지는 핀 스크롤 한 단계. 위로 벗어나면 모두 숨김(다시 들어오면 재생)
   new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (e.isIntersecting) {
-        groom.classList.add('visible');
-        clearTimeout(brideTimer);
-        brideTimer = setTimeout(() => { bride.classList.add('visible'); heart.classList.add('visible'); }, 500);
+        linesWrap.classList.add('step-on');
+        clearTimeout(groomTimer); clearTimeout(brideTimer);
+        groomTimer = setTimeout(() => groom.classList.add('visible'), 450);
+        brideTimer = setTimeout(() => { bride.classList.add('visible'); heart.classList.add('visible'); }, 950);
       } else if (e.boundingClientRect.top > 0) {
-        clearTimeout(brideTimer);
+        clearTimeout(groomTimer); clearTimeout(brideTimer);
+        linesWrap.classList.remove('step-on');
         [groom, bride, heart].forEach(el => el.classList.remove('visible'));
       }
     });
-  }, { threshold: 0.35 }).observe(cols);
+  }, { threshold: 0, rootMargin: '0px 0px -12% 0px' }).observe(linesWrap);
 
   new IntersectionObserver((es) => {
     es.forEach(e => { if (e.isIntersecting) parentsTop.classList.add('p-visible'); });
@@ -674,17 +676,25 @@ function spawnFloatHeart(x, y) {
 // 일반 구간 reveal: 화면 아래 15% 전부터 시작, 이미 화면 안쪽까지 들어온 뒤 트리거되면(빠른 플링·처음부터 보임) 즉시 표시.
 // 한 번 보이면 유지(다시 숨기지 않음).
 const REVEAL_MARGIN = '0px 0px 5% 0px'; // 화면 하단 +5% 에서 시작
-// 스크롤 속도(px/s) — 빠르게 넘기는 중이면 페이드를 기다리지 않고 바로 보이게
+// 스크롤 속도(px/s) — 아주 빠르게 플링해 지나가는 중일 때만 페이드를 기다리지 않고 바로 보이게.
+// 이벤트 간 순간값은 튀므로 ~120ms 기준으로 평활화하고, 스크롤이 멈추면 0으로. 보통 손가락 스크롤(~1–3k px/s)은 일반 리빌.
+const FAST_FLING = 4000;
 let scrollVel = 0;
 (() => {
-  let lastY = window.scrollY, lastT = performance.now();
+  let lastY = window.scrollY, lastT = performance.now(), idle = 0;
   window.addEventListener('scroll', () => {
     const t = performance.now(), y = window.scrollY;
     const dt = t - lastT;
-    if (dt > 0) scrollVel = Math.abs(y - lastY) / dt * 1000;
+    if (dt > 0) {
+      const v = Math.abs(y - lastY) / dt * 1000;
+      const k = Math.min(1, dt / 120);
+      scrollVel = dt > 200 ? v : scrollVel + (v - scrollVel) * k;
+    }
     lastY = y; lastT = t;
-    // 페이드 도중에 빠르게 넘기기 시작하면 진행 중인 페이드를 바로 끝냄
-    if (scrollVel > 1200 && revealing.size) {
+    clearTimeout(idle);
+    idle = setTimeout(() => { scrollVel = 0; }, 150);
+    // 페이드 도중에 아주 빠르게 넘기기 시작하면 진행 중인 페이드를 바로 끝냄
+    if (scrollVel > FAST_FLING && revealing.size) {
       revealing.forEach(el => { if (el.getAnimations) el.getAnimations().forEach(a => a.finish()); });
       revealing.clear();
     }
@@ -693,10 +703,11 @@ let scrollVel = 0;
 const revealing = new Set();
 function trackReveal(el) {
   revealing.add(el);
-  setTimeout(() => revealing.delete(el), 700);
+  setTimeout(() => revealing.delete(el), 900);
 }
+// 즉시 표시: 감지됐을 때 이미 화면 위쪽 절반 이상 들어와 있음(건너뛴 요소) 또는 아주 빠른 플링 중
 const revealFast = (entry) =>
-  entry.boundingClientRect.top < window.innerHeight * 0.85 || scrollVel > 1200;
+  entry.boundingClientRect.top < window.innerHeight * 0.5 || scrollVel > FAST_FLING;
 function initScrollReveal() {
   const els = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) {
