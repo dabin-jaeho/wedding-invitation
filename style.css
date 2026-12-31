@@ -489,6 +489,21 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .no-childhood .parents-photos { display: none; }
 .no-childhood .parents-phase-2 { opacity: 1; pointer-events: auto; }
 
+/* 단계 등장 (script.js initParentsSimple): 섹션을 화면 가운데 고정하고 스크롤 진행도로 반지 → 혼주 줄 */
+#parents-wrapper.pin-steps { background: #131313; }
+.pin-steps #parents { position: sticky; }
+.pin-steps .adult-col,
+.pin-steps .adult-heart {
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity 0.7s ease-out, translate 0.7s ease-out;
+}
+.pin-steps .adult-col.visible,
+.pin-steps .adult-heart.visible { opacity: 1; translate: 0 0; }
+.pin-steps .ring-img { opacity: 0; will-change: transform, opacity; }
+.pin-steps .parents-lines p { opacity: 0; will-change: transform, opacity; }
+.ring-wrap.ring-static .ring-img { animation: none; opacity: 1; transform: rotate(21.66deg); }
+
 /* Phase 1 — scroll reveal per element */
 .parents-top {
   position: relative;

@@ -571,26 +571,75 @@ function initParentsScroll() {
   update();
 }
 
+// 혼주 섹션 단계 등장: ① 허재호 → (0.5s) ② 이다빈 → (pin 스크롤) ③ 반지 → ④ 혼주 줄
 function initParentsSimple(wrapper) {
   wrapper.classList.add('no-childhood');
+  const sec = document.getElementById('parents');
   const parentsTop = wrapper.querySelector('.parents-top');
   const ringWrap = document.getElementById('ring-wrap');
+  const ringImg = ringWrap.querySelector('.ring-img');
   const cols = wrapper.querySelector('.parents-adult-cols');
-  if (!('IntersectionObserver' in window)) {
+  const [groom, bride] = wrapper.querySelectorAll('.adult-col');
+  const heart = wrapper.querySelector('.adult-heart');
+  const lines = [...wrapper.querySelectorAll('.parents-lines p')];
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduced || !('IntersectionObserver' in window)) {
     parentsTop.classList.add('p-visible');
-    ringWrap.classList.add('ring-animate');
+    ringWrap.classList.add('ring-animate', 'ring-static');
     return;
   }
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      if (e.target === parentsTop) parentsTop.classList.add('p-visible');
-      if (e.target === cols) setTimeout(() => ringWrap.classList.add('ring-animate'), 300);
-      obs.unobserve(e.target);
+
+  wrapper.classList.add('pin-steps');
+  const PIN = 800; // 고정된 채로 스크롤하는 거리 (반지 → 혼주 줄)
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const range01 = (p, a, b) => clamp01((p - a) / (b - a));
+  let stickyTop = 0, ticking = false, brideTimer = 0;
+
+  function layout() {
+    const secH = sec.offsetHeight;
+    stickyTop = Math.round((window.innerHeight - secH) / 2); // 내용이 화면 가운데 오도록
+    sec.style.top = stickyTop + 'px';
+    wrapper.style.height = (secH + PIN) + 'px';
+  }
+
+  function update() {
+    ticking = false;
+    const p = clamp01((stickyTop - wrapper.getBoundingClientRect().top) / PIN);
+    const r = smooth(range01(p, 0.08, 0.45));
+    ringImg.style.opacity = r.toFixed(3);
+    ringImg.style.transform = `translateY(${(36 * (1 - r)).toFixed(1)}px) rotate(${(21.66 - 14 * (1 - r)).toFixed(2)}deg)`;
+    lines.forEach((el, i) => {
+      const t = smooth(range01(p, 0.55 + i * 0.1, 0.8 + i * 0.1));
+      el.style.opacity = t.toFixed(3);
+      el.style.transform = `translateY(${(20 * (1 - t)).toFixed(1)}px)`;
     });
-  }, { threshold: 0.4 });
-  obs.observe(parentsTop);
-  obs.observe(cols);
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+
+  // ①② 섹션에 들어오면 자동 시차로, 위로 벗어나면 다시 숨김
+  new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        groom.classList.add('visible');
+        clearTimeout(brideTimer);
+        brideTimer = setTimeout(() => { bride.classList.add('visible'); heart.classList.add('visible'); }, 500);
+      } else if (e.boundingClientRect.top > 0) {
+        clearTimeout(brideTimer);
+        [groom, bride, heart].forEach(el => el.classList.remove('visible'));
+      }
+    });
+  }, { threshold: 0.35 }).observe(cols);
+
+  new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) parentsTop.classList.add('p-visible'); });
+  }, { threshold: 0.4 }).observe(parentsTop);
+
+  layout();
+  update();
+  window.addEventListener('scroll', req, { passive: true });
+  window.addEventListener('resize', () => { layout(); req(); });
 }
 
 // ===========================
