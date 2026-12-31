@@ -198,31 +198,113 @@ function handleHeartClick(e) {
 // ===========================
 // Photo Book Slider
 // ===========================
-const galleryPhotos = [
-  'images/gallery/g1.jpg',
-  'images/gallery/g2.jpg',
-  'images/gallery/g3.jpg',
-  'images/gallery/g4.jpg',
-  'images/gallery/g5.jpg',
-  'images/gallery/g6.jpg',
-  'images/gallery/g7.jpg',
-  'images/gallery/g8.jpg',
-];
+const galleryPhotos = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `images/gallery/g${n}.jpg`);
 
-function selectPhoto(idx) {
-  const mainImg = document.getElementById('gallery-main-img');
-  mainImg.style.opacity = '0';
-  setTimeout(() => {
-    mainImg.src = galleryPhotos[idx];
-    mainImg.style.opacity = '1';
-  }, 150);
+// 큰 사진 두 장(겹친 레이어)으로 크로스페이드. 원본은 현재 사진 + 앞뒤 한 장만 미리 받습니다.
+function initGallery() {
+  const main = document.getElementById('gallery-main');
+  const strip = document.getElementById('gallery-thumbs');
+  if (!main || !strip) return;
+  const thumbs = [...strip.querySelectorAll('.gallery-thumb')];
+  const curEl = document.getElementById('gallery-cur');
+  const totalEl = document.getElementById('gallery-total');
+  const n = galleryPhotos.length;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (totalEl) totalEl.textContent = n;
 
-  document.querySelectorAll('.gallery-thumb').forEach((el, i) => {
-    el.classList.toggle('active', i === idx);
+  const a = document.getElementById('gallery-main-img');
+  const b = a.cloneNode(false);
+  b.removeAttribute('id');
+  b.classList.remove('is-current');
+  a.after(b);
+  let front = a, back = b;
+  let current = 0, token = 0, started = false, inView = false, cleanup = 0;
+  const preloaded = new Set();
+
+  const preload = (i) => {
+    const src = galleryPhotos[(i + n) % n];
+    if (preloaded.has(src)) return;
+    preloaded.add(src);
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+  };
+  const preloadNeighbors = () => { preload(current + 1); preload(current - 1); };
+
+  function centerThumb(i, smooth) {
+    const t = thumbs[i];
+    const sr = strip.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    const left = strip.scrollLeft + (tr.left - sr.left) - (sr.width - tr.width) / 2;
+    strip.scrollTo({ left, behavior: smooth && !reduced ? 'smooth' : 'auto' });
+  }
+
+  function mark(i) {
+    thumbs.forEach((t, k) => {
+      t.classList.toggle('active', k === i);
+      if (k === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+    });
+    if (curEl) curEl.textContent = i + 1;
+  }
+
+  function show(i, animate) {
+    i = (i + n) % n;
+    if (started && i === current && front.getAttribute('src')) return;
+    current = i;
+    mark(i);
+    centerThumb(i, true);
+    if (!started) return; // 아직 화면 근처가 아니면 원본은 받지 않음
+    const my = ++token;
+    const next = back;
+    next.src = galleryPhotos[i];
+    preloaded.add(galleryPhotos[i]);
+    const swap = () => {
+      if (my !== token) return;
+      clearTimeout(cleanup);
+      const prev = front;
+      [a, b].forEach(el => el.classList.remove('is-entering', 'is-leaving'));
+      prev.classList.remove('is-current');
+      next.classList.add('is-current');
+      if (animate && !reduced) {
+        prev.classList.add('is-leaving');
+        void next.offsetWidth; // 애니메이션 재시작
+        next.classList.add('is-entering');
+        cleanup = setTimeout(() => [a, b].forEach(el => el.classList.remove('is-entering', 'is-leaving')), 480);
+      }
+      front = next; back = prev;
+      preloadNeighbors();
+    };
+    (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    front.src = galleryPhotos[current];
+    preloaded.add(galleryPhotos[current]);
+    preloadNeighbors();
+  }
+
+  thumbs.forEach((t, i) => t.addEventListener('click', () => show(i, true)));
+  main.querySelector('.gallery-prev')?.addEventListener('click', () => show(current - 1, true));
+  main.querySelector('.gallery-next')?.addEventListener('click', () => show(current + 1, true));
+
+  document.addEventListener('keydown', (e) => {
+    if (!inView || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    e.preventDefault();
+    show(current + (e.key === 'ArrowRight' ? 1 : -1), true);
   });
 
-  const thumb = document.querySelectorAll('.gallery-thumb')[idx];
-  thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) start(); },
+      { rootMargin: '600px 0px' }).observe(main);
+    new IntersectionObserver((es) => { es.forEach(e => { inView = e.isIntersecting; }); },
+      { threshold: 0.5 }).observe(main);
+  } else {
+    start(); inView = true;
+  }
 }
 
 // ===========================
@@ -547,6 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCoverOpen();
   initLetterGrow();
   initKakaoMap();
+  initGallery();
   // initLetterRise(); // 새 표지(Figma)는 전체 화면으로 보여야 하므로 비활성화
   initParentsScroll();
   initDDay();

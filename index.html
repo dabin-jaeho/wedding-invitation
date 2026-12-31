@@ -337,34 +337,38 @@
 <section id="gallery">
   <img src="images/svg/photo-book.svg" alt="" class="gallery-title-img reveal">
   <div class="gallery-layout reveal reveal-d1">
-    <div class="gallery-main">
-      <img src="images/gallery/g1.jpg" alt="" class="gallery-main-img" id="gallery-main-img">
+    <div class="gallery-main" id="gallery-main" aria-roledescription="carousel" aria-label="웨딩 사진">
+      <!-- 큰 사진은 script.js 가 갤러리 근처에 왔을 때만 불러옵니다 -->
+      <img alt="" class="gallery-main-img is-current" id="gallery-main-img" decoding="async">
+      <button type="button" class="gallery-arrow gallery-prev" aria-label="이전 사진">&#8249;</button>
+      <button type="button" class="gallery-arrow gallery-next" aria-label="다음 사진">&#8250;</button>
+      <div class="gallery-counter" aria-live="polite"><span id="gallery-cur">1</span> / <span id="gallery-total">8</span></div>
     </div>
     <div class="gallery-thumbs" id="gallery-thumbs">
-      <div class="gallery-thumb active" onclick="selectPhoto(0)">
-        <img src="images/gallery/g1.jpg" alt="">
-      </div>
-      <div class="gallery-thumb" onclick="selectPhoto(1)">
-        <img src="images/gallery/g2.jpg" alt="">
-      </div>
-      <div class="gallery-thumb" onclick="selectPhoto(2)">
-        <img src="images/gallery/g3.jpg" alt="">
-      </div>
-      <div class="gallery-thumb" onclick="selectPhoto(3)">
-        <img src="images/gallery/g4.jpg" alt="">
-      </div>
-      <div class="gallery-thumb" onclick="selectPhoto(4)">
-        <img src="images/gallery/g5.jpg" alt="">
-      </div>
-      <div class="gallery-thumb" onclick="selectPhoto(5)">
-        <img src="images/gallery/g6.jpg" alt="">
-      </div>
-      <div class="gallery-thumb" onclick="selectPhoto(6)">
-        <img src="images/gallery/g7.jpg" alt="">
-      </div>
-      <div class="gallery-thumb" onclick="selectPhoto(7)">
-        <img src="images/gallery/g8.jpg" alt="">
-      </div>
+      <button type="button" class="gallery-thumb active" data-idx="0" aria-label="사진 1" aria-current="true">
+        <img src="images/gallery/thumbs/g1.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
+      <button type="button" class="gallery-thumb" data-idx="1" aria-label="사진 2">
+        <img src="images/gallery/thumbs/g2.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
+      <button type="button" class="gallery-thumb" data-idx="2" aria-label="사진 3">
+        <img src="images/gallery/thumbs/g3.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
+      <button type="button" class="gallery-thumb" data-idx="3" aria-label="사진 4">
+        <img src="images/gallery/thumbs/g4.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
+      <button type="button" class="gallery-thumb" data-idx="4" aria-label="사진 5">
+        <img src="images/gallery/thumbs/g5.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
+      <button type="button" class="gallery-thumb" data-idx="5" aria-label="사진 6">
+        <img src="images/gallery/thumbs/g6.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
+      <button type="button" class="gallery-thumb" data-idx="6" aria-label="사진 7">
+        <img src="images/gallery/thumbs/g7.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
+      <button type="button" class="gallery-thumb" data-idx="7" aria-label="사진 8">
+        <img src="images/gallery/thumbs/g8.jpg" alt="" loading="lazy" decoding="async" width="96" height="116">
+      </button>
     </div>
   </div>
 </section>

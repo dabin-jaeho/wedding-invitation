@@ -1054,7 +1054,77 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.25s;
+  opacity: 0;
+  transform: scale(1);
+  will-change: opacity, transform;
+}
+.gallery-main-img.is-current { opacity: 1; z-index: 1; }
+/* 새 사진: 1.04 → 1 로 살짝 가라앉으며 페이드 인 */
+.gallery-main-img.is-entering {
+  animation: galleryIn 450ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  z-index: 2;
+}
+/* 이전 사진: 그 아래에서 페이드 아웃 */
+.gallery-main-img.is-leaving {
+  animation: galleryOut 450ms ease-out both;
+  z-index: 1;
+}
+@keyframes galleryIn {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes galleryOut {
+  0%, 35% { opacity: 1; }  /* 새 사진이 어느 정도 올라온 뒤 빠져서 검게 꺼지지 않음 */
+  100%    { opacity: 0; }
+}
+.gallery-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.gallery-arrow { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 481px) {
+  .gallery-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    padding: 0 0 3px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.25;
+    transition: opacity 0.25s, background 0.25s;
+  }
+  .gallery-prev { left: 12px; }
+  .gallery-next { right: 12px; }
+  .gallery-main:hover .gallery-arrow,
+  .gallery-arrow:focus-visible { opacity: 0.85; }
+  .gallery-arrow:hover { opacity: 1; background: rgba(0, 0, 0, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-main-img.is-entering,
+  .gallery-main-img.is-leaving { animation: none; }
+  .gallery-main-img.is-leaving { opacity: 0; }
 }
 .gallery-thumbs {
   display: flex;
@@ -1068,6 +1138,8 @@ button { border: none; cursor: pointer; background: none; padding: 0; }
 .gallery-thumbs::-webkit-scrollbar { display: none; }
 .gallery-thumb {
   background: #000;
+  border: 0;
+  padding: 0;
   width: 96px;
   height: 116px;
   flex-shrink: 0;
